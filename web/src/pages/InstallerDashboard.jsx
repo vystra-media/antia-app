@@ -1,0 +1,103 @@
+import { useState, useEffect } from 'react';
+import api from '../api';
+import { CheckCircle, MapPin, Phone, FileText } from 'lucide-react';
+
+export default function InstallerDashboard() {
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchJobs = async () => {
+    try {
+      const res = await api.get('/orders/my-orders');
+      setJobs(res.data.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchJobs(); }, []);
+
+  const completeInstallation = async (orderId) => {
+    if (window.confirm("Are you sure the installation is complete?")) {
+      try {
+        await api.patch(`/orders/${orderId}/status`, { status: 'INSTALLATION', note: 'Installation completed by Installer' });
+        fetchJobs();
+      } catch (error) {
+        alert(error.response?.data?.message || "Failed to update status");
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold text-navy mb-6">My Assigned Installations</h2>
+
+      {loading ? (
+        <div className="text-center text-gray-500">Loading...</div>
+      ) : (
+        <div className="grid gap-6">
+          {jobs.map((job) => (
+            <div key={job.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+              
+              <div className="flex justify-between items-start mb-4 border-b pb-4">
+                <div>
+                  <h3 className="font-bold text-brand text-xl">{job.orderNo}</h3>
+                  <p className="text-sm text-gray-600 font-medium mt-1">Product: {job.items[0]?.product?.name}</p>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  job.status === 'INSTALLATION' ? 'bg-green-100 text-green-700' : 
+                  job.status === 'DISPATCHED' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'
+                }`}>
+                  {job.status.replace('_', ' ')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="bg-gray-50 p-4 rounded-xl">
+                  <p className="text-xs text-gray-500 uppercase font-bold mb-2">Customer Details</p>
+                  <p className="font-semibold text-navy">{job.customer?.name}</p>
+                  <p className="text-sm text-gray-600 flex items-center gap-1 mt-1"><Phone size={14} /> {job.customer?.phone}</p>
+                  <p className="text-sm text-gray-600 flex items-start gap-1 mt-2">
+                    <MapPin size={16} className="mt-0.5 shrink-0" /> 
+                    {job.customer?.address || 'Address not provided'}, {job.customer?.city}
+                  </p>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-xl">
+                   <p className="text-xs text-gray-500 uppercase font-bold mb-2">Work Notes</p>
+                   <p className="text-sm text-gray-700 flex gap-2">
+                     <FileText size={16} className="shrink-0 text-blue-500" />
+                     {job.notes || 'No special instructions.'}
+                   </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-4 pt-4 border-t">
+                {job.status === 'DISPATCHED' && (
+                  <button 
+                    onClick={() => completeInstallation(job.id)} 
+                    className="flex items-center gap-2 bg-brand text-white px-6 py-2.5 rounded-lg font-medium hover:bg-brandDark transition shadow-md"
+                  >
+                    <CheckCircle size={18} /> Mark Installation Complete
+                  </button>
+                )}
+                {job.status === 'INSTALLATION' && (
+                  <div className="text-green-600 font-semibold flex items-center gap-2 bg-green-50 px-4 py-2 rounded-lg">
+                    <CheckCircle size={18} /> Installation Done
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+          {jobs.length === 0 && (
+            <div className="text-center text-gray-500 bg-white p-8 rounded-2xl border border-gray-100">
+              No installations assigned to you yet.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
