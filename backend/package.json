@@ -4,8 +4,8 @@
   "description": "",
   "main": "src/server.js",
   "type": "module",
-   "scripts": {
-    "start": "npx prisma generate && node src/server.js",
+  "scripts": {
+    "start": "node node_modules/prisma/build/index.js generate && node src/server.js",
     "dev": "nodemon src/server.js"
   },
   "keywords": [],
