@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma.js';
 
+// --- CATEGORIES ---
 export const createCategory = async (req, res) => {
   try {
     const { name } = req.body;
@@ -15,14 +16,17 @@ export const getCategories = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
+// --- PRODUCTS ---
 export const createProduct = async (req, res) => {
   try {
     const { categoryId, name, description, material } = req.body;
+    
     let imageUrl = null;
     if (req.file) {
-      // Yahan direct Render ka URL daal diya hai
+      // Yahan Render wala live URL set kiya hai
       imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
     }
+
     const product = await prisma.product.create({
       data: { categoryId, name, description, material, imageUrl }
     });
@@ -41,11 +45,23 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
+// NAYA: Delete Function with Error Handling
 export const deleteProduct = async (req, res) => {
   try {
-    await prisma.product.delete({ where: { id: req.params.id } });
-    res.status(200).json({ success: true, message: 'Product deleted' });
-  } catch (error) { res.status(500).json({ message: error.message }); }
+    const { id } = req.params;
+    
+    // Pehle order items aur enquiries delete karo, taaki foreign key error na aaye
+    await prisma.orderItem.deleteMany({ where: { productId: id } });
+    await prisma.enquiry.deleteMany({ where: { productId: id } });
+    
+    // Phir main product delete karo
+    await prisma.product.delete({ where: { id: id } });
+    
+    res.status(200).json({ success: true, message: 'Product deleted successfully' });
+  } catch (error) { 
+    console.error("DELETE PRODUCT ERROR:", error);
+    res.status(500).json({ message: error.message }); 
+  }
 };
 
 export const updateProduct = async (req, res) => {
