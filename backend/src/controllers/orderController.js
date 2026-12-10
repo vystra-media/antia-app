@@ -12,9 +12,18 @@ export const createOrder = async (req, res) => {
   try {
     const { customerId, vendorId, installerId, branchId, totalAmount, items, notes, expectedDeliveryDate } = req.body;
     const orderNo = await generateOrderNo();
+    
+    // Branch ID fix
+    let finalBranchId = branchId;
+    if (!finalBranchId) {
+      const firstBranch = await prisma.branch.findFirst();
+      if (!firstBranch) return res.status(400).json({ message: 'No branch found in database' });
+      finalBranchId = firstBranch.id;
+    }
+
     const order = await prisma.order.create({
       data: {
-        orderNo, customerId, vendorId, installerId, branchId, totalAmount, notes,
+        orderNo, customerId, vendorId, installerId: installerId || null, branchId: finalBranchId, totalAmount, notes,
         expectedDeliveryDate: expectedDeliveryDate ? new Date(expectedDeliveryDate) : null,
         createdById: req.user.id,
         items: { create: items.map(item => ({ productId: item.productId, quantity: item.quantity, rate: item.rate, amount: item.quantity * item.rate })) },
@@ -62,13 +71,11 @@ export const updateOrderStatus = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// YAHAN SECURITY LAGAI HAI
 export const getMyOrders = async (req, res) => {
   try {
     const role = req.user.role;
     const userId = req.user.id;
     let filter = {};
-    
     if (role === 'CUSTOMER') filter.customerId = userId;
     else if (role === 'VENDOR') filter.vendorId = userId;
     else if (role === 'INSTALLER') filter.installerId = userId;
@@ -116,7 +123,7 @@ export const uploadInstallationPhotos = async (req, res) => {
     const { type } = req.body;
     if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No photos uploaded' });
     
-    const photoUrls = req.files.map(file => `http://127.0.0.1:5000/uploads/installation/${file.filename}`);
+    const photoUrls = req.files.map(file => `https://antia-backend-avga.onrender.com/uploads/installation/${file.filename}`);
     
     for (let url of photoUrls) {
       await prisma.installationPhoto.create({ data: { orderId: id, type: type || 'AFTER', url: url } });
@@ -143,8 +150,8 @@ export const getOrderById = async (req, res) => {
 
     if (order.installationPhotos) {
       order.installationPhotos = order.installationPhotos.map(photo => {
-        let path = photo.url.replace('http://localhost:5000', '').replace('http://127.0.0.1:5000', '');
-        photo.url = `http://127.0.0.1:5000${path}`;
+        let path = photo.url.replace('http://localhost:5000', '').replace('https://antia-backend-avga.onrender.com', '');
+        photo.url = `https://antia-backend-avga.onrender.com${path}`;
         return photo;
       });
     }

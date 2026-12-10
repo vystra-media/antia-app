@@ -11,7 +11,7 @@ export default function AdminCreateOrder() {
   
   const [formData, setFormData] = useState({
     customerId: '', vendorId: '', installerId: '', 
-    productId: '', quantity: 1, rate: 0, branchId: '80959c83-8678-4fc1-bb79-7bd6fdaad36f'
+    productId: '', quantity: 1, rate: 0
   });
 
   useEffect(() => {
@@ -40,8 +40,7 @@ export default function AdminCreateOrder() {
       const orderData = {
         customerId: formData.customerId,
         vendorId: formData.vendorId,
-        installerId: formData.installerId,
-        branchId: formData.branchId,
+        installerId: formData.installerId || null, 
         totalAmount: formData.quantity * formData.rate,
         items: [{
           productId: formData.productId,
