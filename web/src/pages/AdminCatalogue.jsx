@@ -90,11 +90,9 @@ export default function AdminCatalogue() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold text-navy">Catalogue Management</h2>
         <div className="flex gap-4">
-          {/* Naya Maroon Button */}
           <button onClick={() => setShowCategoryModal(true)} className="bg-gray-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-900 transition">
             <Plus size={18} /> Add Category
           </button>
-          {/* Naya Maroon Button */}
           <button onClick={() => { setProductForm({ id: null, name: '', categoryId: '', description: '', material: '', image: null }); setShowProductModal(true); }} className="bg-brand text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brandDark transition shadow-md shadow-brand/20">
             <Plus size={18} /> Add Product
           </button>
@@ -107,7 +105,11 @@ export default function AdminCatalogue() {
           <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition relative group">
             <div className="h-48 bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden">
               {product.imageUrl ? (
-                <img src={product.imageUrl.replace('https://antia-backend-avga.onrender.com', '')} alt={product.name} className="w-full h-full object-cover" />
+                <img 
+                  src={product.imageUrl.startsWith('http') ? product.imageUrl : `https://antia-backend-avga.onrender.com${product.imageUrl}`} 
+                  alt={product.name} 
+                  className="w-full h-full object-cover" 
+                />
               ) : <ImageIcon size={48} />}
             </div>
             
