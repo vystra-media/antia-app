@@ -1,6 +1,5 @@
 import prisma from '../utils/prisma.js';
 
-// --- CATEGORIES ---
 export const createCategory = async (req, res) => {
   try {
     const { name } = req.body;
@@ -16,13 +15,13 @@ export const getCategories = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// --- PRODUCTS ---
 export const createProduct = async (req, res) => {
   try {
     const { categoryId, name, description, material } = req.body;
     let imageUrl = null;
     if (req.file) {
-      imageUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+      // Yahan direct Render ka URL daal diya hai
+      imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
     }
     const product = await prisma.product.create({
       data: { categoryId, name, description, material, imageUrl }
@@ -42,7 +41,6 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// NAYA: Delete Product
 export const deleteProduct = async (req, res) => {
   try {
     await prisma.product.delete({ where: { id: req.params.id } });
@@ -50,14 +48,13 @@ export const deleteProduct = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// NAYA: Update Product
 export const updateProduct = async (req, res) => {
   try {
     const { name, description, material, categoryId } = req.body;
     let updateData = { name, description, material, categoryId };
     
     if (req.file) {
-      updateData.imageUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+      updateData.imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
     }
 
     const product = await prisma.product.update({
