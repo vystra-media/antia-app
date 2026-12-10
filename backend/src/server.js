@@ -8,7 +8,7 @@ import userRoutes from './routes/userRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import offerRoutes from './routes/offerRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js'; 
-import paymentRoutes from './routes/paymentRoutes.js'; // Naya Import
+import paymentRoutes from './routes/paymentRoutes.js';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -18,9 +18,13 @@ import path from 'path';
 dotenv.config();
 const app = express();
 
-// CORS setup
+// CORS Setup (Vercel URL added)
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: [
+    'http://localhost:5173', 
+    'http://127.0.0.1:5173', 
+    'https://antia-app.vercel.app' // Aapka Live Frontend
+  ],
   credentials: true
 }));
 
@@ -39,7 +43,7 @@ app.use('/api/v1/complaints', complaintRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/offers', offerRoutes);
 app.use('/api/v1/enquiries', enquiryRoutes);
-app.use('/api/v1/payments', paymentRoutes); // Naya Route
+app.use('/api/v1/payments', paymentRoutes);
 
 // Serve uploaded files statically
 const __dirname = path.resolve();
