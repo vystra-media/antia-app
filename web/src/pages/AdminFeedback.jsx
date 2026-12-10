@@ -55,7 +55,7 @@ export default function AdminFeedback() {
               {fb.media && fb.media.length > 0 && (
                 <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-gray-100">
                   {fb.media.map((m) => {
-                    const imagePath = m.url.replace('http://localhost:5000', '');
+                    const imagePath = m.url.replace('https://antia-backend-avga.onrender.com', '');
                     
                     return (
                       <div 

@@ -107,7 +107,7 @@ export default function AdminCatalogue() {
           <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition relative group">
             <div className="h-48 bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden">
               {product.imageUrl ? (
-                <img src={product.imageUrl.replace('http://localhost:5000', '')} alt={product.name} className="w-full h-full object-cover" />
+                <img src={product.imageUrl.replace('https://antia-backend-avga.onrender.com', '')} alt={product.name} className="w-full h-full object-cover" />
               ) : <ImageIcon size={48} />}
             </div>
             

@@ -135,7 +135,7 @@ export default function CustomerOrderDetail() {
                 {order.installationPhotos.map(photo => (
                   <img 
                     key={photo.id} 
-                    src={photo.url.replace('http://localhost:5000', '')} 
+                    src={photo.url.replace('https://antia-backend-avga.onrender.com', '')} 
                     alt="Installation" 
                     className="w-32 h-32 object-cover rounded-lg border shadow-sm" 
                   />

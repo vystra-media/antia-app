@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/uploads': {
-        target: 'http://localhost:5000',
+        target: 'https://antia-backend-avga.onrender.com',
         changeOrigin: true,
       },
     },
