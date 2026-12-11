@@ -13,7 +13,8 @@ export const AuthProvider = ({ children }) => {
     if (token && storedUser) {
       setUser(JSON.parse(storedUser));
     }
-    setLoading(false);
+    // Thoda delay taaki smooth transition dikhe
+    setTimeout(() => setLoading(false), 500); 
   }, []);
 
   const login = async (phone, password) => {
@@ -31,6 +32,16 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user');
     setUser(null);
   };
+
+  // Global Loading Screen
+  if (loading) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-gray-50">
+        <div className="w-16 h-16 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
+        <p className="mt-4 text-brand font-bold text-lg animate-pulse">Loading Antia...</p>
+      </div>
+    );
+  }
 
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>
