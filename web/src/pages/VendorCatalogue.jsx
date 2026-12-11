@@ -29,13 +29,20 @@ export default function VendorCatalogue() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {products.map((product) => (
           <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
-            <div className="h-48 bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden">
+            
+            {/* Image section - object-contain added */}
+            <div className="h-48 bg-gray-50 flex items-center justify-center p-2 overflow-hidden">
               {product.imageUrl ? (
-                <img src={product.imageUrl.replace('https://antia-backend-avga.onrender.com', '')} alt={product.name} className="w-full h-full object-cover" />
-              ) : <ImageIcon size={48} />}
+                <img 
+                  src={product.imageUrl.startsWith('http') ? product.imageUrl : `https://antia-backend-avga.onrender.com${product.imageUrl}`} 
+                  alt={product.name} 
+                  className="w-full h-full object-contain" 
+                />
+              ) : <ImageIcon size={48} className="text-gray-300" />}
             </div>
-            <div className="p-5">
-              <span className="text-xs font-bold text-brandBlue uppercase tracking-wider">{product.category?.name}</span>
+
+            <div className="p-5 border-t border-gray-50">
+              <span className="text-xs font-bold text-brand uppercase tracking-wider">{product.category?.name}</span>
               <h3 className="text-lg font-bold text-navy mt-1 mb-2">{product.name}</h3>
               <p className="text-sm text-gray-500 line-clamp-2">{product.description || 'No description'}</p>
               <div className="mt-4 pt-4 border-t border-gray-100 text-sm">
