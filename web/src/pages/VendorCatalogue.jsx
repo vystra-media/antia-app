@@ -1,18 +1,26 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon, LogOut } from 'lucide-react';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 
 export default function VendorCatalogue() {
+  const { logout } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const res = await api.get('/catalogue/products');
         setProducts(res.data.data);
-      } catch (error) {
-        console.error(error);
+      } catch (err) {
+        if (err.response?.status === 403) {
+          setError('Session expired. Please logout and login again.');
+        } else {
+          setError('Failed to load products.');
+        }
       } finally {
         setLoading(false);
       }
@@ -22,6 +30,17 @@ export default function VendorCatalogue() {
 
   if (loading) return <div className="p-8 text-center text-gray-500">Loading...</div>;
 
+  if (error) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center p-8 bg-red-50 rounded-2xl">
+        <p className="text-red-600 font-bold text-lg mb-4">{error}</p>
+        <button onClick={logout} className="bg-brand text-white px-6 py-2 rounded-lg flex items-center gap-2 shadow-md">
+          <LogOut size={18} /> Logout & Re-login
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-navy">Product Catalogue</h2>
@@ -30,11 +49,10 @@ export default function VendorCatalogue() {
         {products.map((product) => (
           <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
             
-            {/* Image section - object-contain added */}
             <div className="h-48 bg-gray-50 flex items-center justify-center p-2 overflow-hidden">
               {product.imageUrl ? (
                 <img 
-                  src={product.imageUrl.startsWith('http') ? product.imageUrl : `https://antia-backend-avga.onrender.com${product.imageUrl}`} 
+                  src={product.imageUrl} 
                   alt={product.name} 
                   className="w-full h-full object-contain" 
                 />
