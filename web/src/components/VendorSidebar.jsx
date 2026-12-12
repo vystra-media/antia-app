@@ -29,7 +29,7 @@ export default function VendorSidebar({ isOpen, setIsOpen }) {
             </div>
             <div className="ml-3">
               <h2 className="font-bold text-navy text-sm">Antia</h2>
-              <p className="text-[9px] text-gray-500 uppercase tracking-widest">Vendor</p>
+              <p className="text-[9px] text-gray-500 uppercase tracking-widest">Vendor Portal</p>
             </div>
           </div>
           <button onClick={() => setIsOpen(false)} className="md:hidden text-gray-500 hover:text-red-500">

@@ -23,7 +23,7 @@ export default function VendorLayout() {
 
           <div className="flex items-center gap-4">
             <NotificationBell />
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base shadow-md">
               V
             </div>
           </div>
