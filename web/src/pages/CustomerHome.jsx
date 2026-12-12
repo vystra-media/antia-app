@@ -62,11 +62,7 @@ export default function CustomerHome() {
                 <span className="text-[10px] md:text-xs font-bold text-brand uppercase tracking-wider mb-1">{product.category?.name}</span>
                 <h3 className="text-base md:text-lg font-bold text-navy mb-2">{product.name}</h3>
                 <p className="text-xs md:text-sm text-gray-500 line-clamp-2 mb-4 flex-1">{product.description || 'Premium quality product.'}</p>
-                
-                <button 
-                  onClick={() => { setSelectedProduct(product); setShowModal(true); }}
-                  className="w-full py-2 md:py-2.5 bg-brandLight text-brand font-semibold rounded-xl hover:bg-brand hover:text-white transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base"
-                >
+                <button onClick={() => { setSelectedProduct(product); setShowModal(true); }} className="w-full py-2 md:py-2.5 bg-brandLight text-brand font-semibold rounded-xl hover:bg-brand hover:text-white transition-all duration-300 flex items-center justify-center gap-2 text-sm md:text-base">
                   <ShoppingBag size={16} className="md:w-[18px] md:h-[18px]" /> Enquire Now
                 </button>
               </div>
@@ -75,7 +71,6 @@ export default function CustomerHome() {
         </div>
       )}
 
-      {/* Modal */}
       {showModal && selectedProduct && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
