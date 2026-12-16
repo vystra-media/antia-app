@@ -37,11 +37,12 @@ export const getProducts = async (req, res) => {
       where: filter, include: { category: true }
     });
 
-    // URL fix logic (Har baar fresh URL bhejega)
+    // URL fix: Har product ka imageUrl ko force karo Render ke URL par
     products = products.map(product => {
       if (product.imageUrl) {
-        let cleanPath = product.imageUrl.replace('http://localhost:5000', '').replace('https://antia-backend-avga.onrender.com', '');
-        product.imageUrl = `https://antia-backend-avga.onrender.com${cleanPath}`;
+        // Extract karo filename part
+        const filename = product.imageUrl.split('/').pop();
+        product.imageUrl = `https://antia-backend-avga.onrender.com/uploads/${filename}`;
       }
       return product;
     });
@@ -50,7 +51,7 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// FIXED: Delete with all dependencies (OrderItems, Enquiries)
+// Delete product with proper error handling
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
