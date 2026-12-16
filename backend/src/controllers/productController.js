@@ -20,7 +20,6 @@ export const createProduct = async (req, res) => {
     const { categoryId, name, description, material } = req.body;
     let imageUrl = null;
     if (req.file) {
-      // Naya product add karte waqt direct Render URL save karo
       imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
     }
     const product = await prisma.product.create({
@@ -38,10 +37,9 @@ export const getProducts = async (req, res) => {
       where: filter, include: { category: true }
     });
 
-    // PURANI IMAGES KA URL FIX
+    // Purani images ka URL fix
     products = products.map(product => {
       if (product.imageUrl) {
-        // Agar URL mein localhost ya http hai, toh usko hata kar Render se jodo
         let cleanPath = product.imageUrl.replace('http://localhost:5000', '').replace('https://antia-backend-avga.onrender.com', '');
         product.imageUrl = `https://antia-backend-avga.onrender.com${cleanPath}`;
       }
@@ -52,14 +50,21 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
+// FIXED: Delete Product with all dependencies
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
+    
+    // 1. Pehle dependencies delete karo
     await prisma.orderItem.deleteMany({ where: { productId: id } });
     await prisma.enquiry.deleteMany({ where: { productId: id } });
+    
+    // 2. Phir main product delete karo
     await prisma.product.delete({ where: { id: id } });
+    
     res.status(200).json({ success: true, message: 'Product deleted successfully' });
   } catch (error) { 
+    console.error("DELETE PRODUCT ERROR:", error); // Render logs mein dikhega
     res.status(500).json({ message: error.message }); 
   }
 };
