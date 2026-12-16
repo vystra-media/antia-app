@@ -20,6 +20,7 @@ export const createProduct = async (req, res) => {
     const { categoryId, name, description, material } = req.body;
     let imageUrl = null;
     if (req.file) {
+      // Naya product add karte waqt direct Render URL save karo
       imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
     }
     const product = await prisma.product.create({
@@ -33,9 +34,20 @@ export const getProducts = async (req, res) => {
   try {
     const { categoryId } = req.query;
     const filter = categoryId ? { categoryId } : {};
-    const products = await prisma.product.findMany({
+    let products = await prisma.product.findMany({
       where: filter, include: { category: true }
     });
+
+    // PURANI IMAGES KA URL FIX
+    products = products.map(product => {
+      if (product.imageUrl) {
+        // Agar URL mein localhost ya http hai, toh usko hata kar Render se jodo
+        let cleanPath = product.imageUrl.replace('http://localhost:5000', '').replace('https://antia-backend-avga.onrender.com', '');
+        product.imageUrl = `https://antia-backend-avga.onrender.com${cleanPath}`;
+      }
+      return product;
+    });
+
     res.status(200).json({ success: true, count: products.length, data: products });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };

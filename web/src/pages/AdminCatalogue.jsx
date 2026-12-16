@@ -98,7 +98,7 @@ export default function AdminCatalogue() {
         </div>
       </div>
 
-      {/* Products Grid - 1 col mobile, 2 cols tablet, 4 desktop */}
+      {/* Products Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
         {products.map((product) => (
           <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition relative group flex flex-col">
@@ -108,7 +108,6 @@ export default function AdminCatalogue() {
                 <img src={product.imageUrl} alt={product.name} className="w-full h-full object-contain" />
               ) : <ImageIcon size={40} className="text-gray-300" />}
               
-              {/* Mobile Edit/Delete Overlay (Always visible on touch devices) */}
               <div className="absolute top-2 right-2 flex gap-2 md:opacity-0 md:group-hover:opacity-100 transition">
                 <button onClick={() => openEditModal(product)} className="bg-white p-1.5 md:p-2 rounded-full shadow text-brand hover:bg-brandLight">
                   <Edit size={14} className="md:w-4 md:h-4" />
@@ -131,7 +130,7 @@ export default function AdminCatalogue() {
         ))}
       </div>
 
-      {/* Add/Edit Product Modal */}
+      {/* Modals... (same as before) */}
       {showProductModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
@@ -171,7 +170,6 @@ export default function AdminCatalogue() {
         </div>
       )}
 
-      {/* Add Category Modal */}
       {showCategoryModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm">
