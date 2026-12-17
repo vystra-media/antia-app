@@ -169,6 +169,7 @@ model Product {
   isActive    Boolean  @default(true)
   orderItems  OrderItem[]
   enquiries   Enquiry[]
+  offers      Offer[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -177,7 +178,7 @@ model Enquiry {
   id         String   @id @default(uuid())
   customerId String
   productId  String?
-  product    Product? @relation(fields: [productId], references: [id])
+  product    Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
   offerId    String?
   offer      Offer?   @relation(fields: [offerId], references: [id])
   message    String?
@@ -185,12 +186,11 @@ model Enquiry {
   height     Float?
   quantity   Int?
   status     EnquiryStatus @default(NEW)
-  messages   EnquiryMessage[] // NAYA: Chat messages
+  messages   EnquiryMessage[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
 
-// NAYA MODEL: Enquiry Chat
 model EnquiryMessage {
   id        String   @id @default(uuid())
   enquiryId String
@@ -243,7 +243,7 @@ model OrderItem {
   orderId    String
   order      Order    @relation(fields: [orderId], references: [id])
   productId  String
-  product    Product  @relation(fields: [productId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   specs      String?
   width      Float?
   height     Float?
@@ -365,7 +365,29 @@ model Festival {
   updatedAt   DateTime @updatedAt
 }
 
-
+model Offer {
+  id              String   @id @default(uuid())
+  festivalId      String?
+  title           String
+  description     String?
+  discountPercent Float?
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id])
+  type            String   @default("OFFER")
+  startDate       DateTime
+  endDate         DateTime
+  sendAt          DateTime?
+  audience        String   @default("ALL")
+  bannerUrl       String?
+  status          OfferStatus @default(DRAFT)
+  sentCount       Int      @default(0)
+  createdById     String?
+  
+  enquiries       Enquiry[]
+  interactions    OfferInteraction[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
 
 model OfferInteraction {
   id        String   @id @default(uuid())
@@ -389,29 +411,4 @@ model Notification {
   data      Json?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
-}
-
-// ... (baaki schema same rahega)
-
-model Offer {
-  id              String   @id @default(uuid())
-  festivalId      String?
-  title           String
-  description     String?
-  discountPercent Float?
-  productId       String?  // NAYA: Kis product par discount hai
-  type            String   @default("OFFER") // NAYA: "OFFER" ya "WISH"
-  startDate       DateTime
-  endDate         DateTime
-  sendAt          DateTime?
-  audience        String   @default("ALL") // ALL, NASHIK, PUNE, VENDOR
-  bannerUrl       String?
-  status          OfferStatus @default(DRAFT)
-  sentCount       Int      @default(0)
-  createdById     String?
-  
-  enquiries       Enquiry[]
-  interactions    OfferInteraction[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
 }

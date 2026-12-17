@@ -40,21 +40,11 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// FIXED: Delete product with all dependencies
+// SIMPLE DELETE (Cascade handle karega)
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-
-    // 1. Saare dependent records delete karo
-    await prisma.orderItem.deleteMany({ where: { productId: id } });
-    await prisma.enquiry.deleteMany({ where: { productId: id } });
-    
-    // Agar aapke schema mein Feedback ya InstallationPhoto ka productId relation hai, 
-    // toh unki lines bhi yahan add kar dena (abhi ke liye nahi hai)
-
-    // 2. Product delete karo
     await prisma.product.delete({ where: { id: id } });
-
     res.status(200).json({ success: true, message: 'Product deleted successfully' });
   } catch (error) {
     console.error("DELETE PRODUCT ERROR:", error);
@@ -66,7 +56,7 @@ export const updateProduct = async (req, res) => {
   try {
     const { name, description, material, categoryId } = req.body;
     let updateData = { name, description, material, categoryId };
-    
+
     if (req.file) {
       updateData.imageUrl = req.file.path; // Cloudinary URL
     }
