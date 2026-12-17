@@ -20,7 +20,7 @@ export const createProduct = async (req, res) => {
     const { categoryId, name, description, material } = req.body;
     let imageUrl = null;
     if (req.file) {
-      imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
+      imageUrl = req.file.path;
     }
     const product = await prisma.product.create({
       data: { categoryId, name, description, material, imageUrl }
@@ -33,39 +33,22 @@ export const getProducts = async (req, res) => {
   try {
     const { categoryId } = req.query;
     const filter = categoryId ? { categoryId } : {};
-    let products = await prisma.product.findMany({
+    const products = await prisma.product.findMany({
       where: filter, include: { category: true }
     });
-
-    // URL fix: Har product ka imageUrl ko force karo Render ke URL par
-    products = products.map(product => {
-      if (product.imageUrl) {
-        // Extract karo filename part
-        const filename = product.imageUrl.split('/').pop();
-        product.imageUrl = `https://antia-backend-avga.onrender.com/uploads/${filename}`;
-      }
-      return product;
-    });
-
     res.status(200).json({ success: true, count: products.length, data: products });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// Delete product with proper error handling
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    
-    // 1. Dependencies delete karo
     await prisma.orderItem.deleteMany({ where: { productId: id } });
     await prisma.enquiry.deleteMany({ where: { productId: id } });
-    
-    // 2. Product delete karo
     await prisma.product.delete({ where: { id: id } });
-    
     res.status(200).json({ success: true, message: 'Product deleted successfully' });
   } catch (error) { 
-    console.error("DELETE PRODUCT ERROR:", error); 
+    console.error("DELETE ERROR:", error);
     res.status(500).json({ message: error.message }); 
   }
 };
@@ -74,11 +57,9 @@ export const updateProduct = async (req, res) => {
   try {
     const { name, description, material, categoryId } = req.body;
     let updateData = { name, description, material, categoryId };
-    
     if (req.file) {
-      updateData.imageUrl = `https://antia-backend-avga.onrender.com/uploads/${req.file.filename}`;
+      updateData.imageUrl = req.file.path;
     }
-
     const product = await prisma.product.update({
       where: { id: req.params.id },
       data: updateData
