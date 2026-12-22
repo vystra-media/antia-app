@@ -126,7 +126,7 @@ export default function Franchise() {
             <Tile label="Total sales" value={rs(current.total)} />
             {isFranchise && (
               <>
-                <Tile label={`Franchise share (${current.marginPercent}%)`} value={rs(current.share)} />
+                <Tile label="Franchise share (order ke hisaab se)" value={rs(current.share)} />
                 <Tile label="Dealer + Sales commission" value={rs(current.commissions)} />
                 <Tile label="Paid to franchise" value={rs(current.paid)} />
                 <Tile label="Baaki (due)" value={rs(current.due)} />
