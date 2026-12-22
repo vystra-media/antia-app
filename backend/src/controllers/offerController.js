@@ -7,11 +7,9 @@ export const createOffer = async (req, res) => {
     
     const offer = await prisma.offer.create({
       data: {
-        title, 
-        description, 
+        title, description, 
         discountPercent: Number(discountPercent) || 0,
-        startDate: new Date(startDate), 
-        endDate: new Date(endDate), 
+        startDate: new Date(startDate), endDate: new Date(endDate), 
         status: 'LIVE',
         audience: audience || 'ALL',
         type: type || 'OFFER',
@@ -19,12 +17,11 @@ export const createOffer = async (req, res) => {
       }
     });
 
-    // Notifications to Target Audience
     let targetUsers = [];
-    if (audience === 'VENDOR') {
-      targetUsers = await prisma.user.findMany({ where: { role: 'VENDOR' } });
+    if (audience === 'DEALER') {
+      targetUsers = await prisma.user.findMany({ where: { role: 'DEALER' } });
     } else if (audience === 'ALL') {
-      targetUsers = await prisma.user.findMany({ where: { role: { in: ['CUSTOMER', 'VENDOR'] } } });
+      targetUsers = await prisma.user.findMany({ where: { role: { in: ['CUSTOMER', 'DEALER'] } } });
     } else {
       targetUsers = await prisma.user.findMany({ where: { role: 'CUSTOMER', city: audience } });
     }
@@ -38,29 +35,20 @@ export const createOffer = async (req, res) => {
         { offerId: offer.id }
       );
     }
-    
     res.status(201).json({ success: true, data: offer });
-  } catch (error) { 
-    res.status(500).json({ message: error.message }); 
-  }
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 export const getOffers = async (req, res) => {
   try {
-    const offers = await prisma.offer.findMany({ 
-      orderBy: { createdAt: 'desc' } 
-    });
+    const offers = await prisma.offer.findMany({ orderBy: { createdAt: 'desc' } });
     res.status(200).json({ success: true, data: offers });
-  } catch (error) { 
-    res.status(500).json({ message: error.message }); 
-  }
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 export const getActiveOffers = async (req, res) => {
   try {
-    const offers = await prisma.offer.findMany({
-      orderBy: { createdAt: 'desc' }
-    });
+    const offers = await prisma.offer.findMany({ orderBy: { createdAt: 'desc' } });
     res.status(200).json({ success: true, data: offers });
   } catch (error) { 
     console.error("GET OFFERS ERROR:", error);
@@ -70,13 +58,9 @@ export const getActiveOffers = async (req, res) => {
 
 export const deleteOffer = async (req, res) => {
   try {
-    await prisma.offer.delete({ 
-      where: { id: req.params.id } 
-    });
+    await prisma.offer.delete({ where: { id: req.params.id } });
     res.status(200).json({ success: true, message: 'Offer deleted' });
-  } catch (error) { 
-    res.status(500).json({ message: error.message }); 
-  }
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 export const updateOffer = async (req, res) => {
@@ -84,17 +68,8 @@ export const updateOffer = async (req, res) => {
     const { title, description, discountPercent, startDate, endDate, status } = req.body;
     const offer = await prisma.offer.update({
       where: { id: req.params.id },
-      data: { 
-        title, 
-        description, 
-        discountPercent: Number(discountPercent), 
-        startDate: new Date(startDate), 
-        endDate: new Date(endDate), 
-        status 
-      }
+      data: { title, description, discountPercent: Number(discountPercent), startDate: new Date(startDate), endDate: new Date(endDate), status }
     });
     res.status(200).json({ success: true, data: offer });
-  } catch (error) { 
-    res.status(500).json({ message: error.message }); 
-  }
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };

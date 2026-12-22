@@ -5,19 +5,18 @@ import AdminPayments from './pages/AdminPayments';
 import AdminEnquiries from './pages/AdminEnquiries';
 import AdminFeedback from './pages/AdminFeedback';
 import AdminOrderDetail from './pages/AdminOrderDetail';
+import AdminDealers from './pages/AdminDealers';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register'; 
-import VendorRegister from './pages/VendorRegister'; 
+import DealerRegister from './pages/DealerRegister'; 
 import AdminLayout from './components/AdminLayout';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminOrders from './pages/AdminOrders';
 import AdminUsers from './pages/AdminUsers';
 import AdminCatalogue from './pages/AdminCatalogue';
 import AdminOffers from './pages/AdminOffers';
-
-// Customer Imports
 import CustomerLayout from './components/CustomerLayout'; 
 import CustomerHome from './pages/CustomerHome'; 
 import CustomerOrders from './pages/CustomerOrders'; 
@@ -25,19 +24,14 @@ import CustomerComplaints from './pages/CustomerComplaints';
 import CustomerOrderDetail from './pages/CustomerOrderDetail'; 
 import CustomerEnquiries from './pages/CustomerEnquiries';
 import CustomerOffers from './pages/CustomerOffers';
-
-// Vendor Imports
-import VendorLayout from './components/VendorLayout';
-import VendorDashboard from './pages/VendorDashboard';
-import VendorCatalogue from './pages/VendorCatalogue';
-import VendorOrderDetail from './pages/VendorOrderDetail'; 
-import VendorOffers from './pages/VendorOffers'; // Naya Import
-
-// Installer Imports
+import DealerLayout from './components/DealerLayout';
+import DealerDashboard from './pages/DealerDashboard';
+import DealerCatalogue from './pages/DealerCatalogue';
+import DealerOrderDetail from './pages/DealerOrderDetail';
+import DealerOffers from './pages/DealerOffers';
 import InstallerLayout from './components/InstallerLayout'; 
 import InstallerNotifications from './pages/InstallerNotifications';
 import InstallerProfile from './pages/InstallerProfile';
-
 import { useContext } from 'react';
 
 const ProtectedRoute = ({ children, role }) => {
@@ -51,24 +45,16 @@ const ProtectedRoute = ({ children, role }) => {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public Routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/vendor-register" element={<VendorRegister />} />
+      <Route path="/dealer-register" element={<DealerRegister />} />
       
-      {/* Admin Routes */}
-      <Route 
-        path="/admin" 
-        element={
-          <ProtectedRoute role="ADMIN">
-            <AdminLayout />
-          </ProtectedRoute>
-        } 
-      >
+      <Route path="/admin" element={<ProtectedRoute role="ADMIN"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminDashboard />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="orders/:id" element={<AdminOrderDetail />} />
         <Route path="users" element={<AdminUsers />} />
+        <Route path="dealers" element={<AdminDealers />} /> {/* Naya */}
         <Route path="catalogue" element={<AdminCatalogue />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="offers" element={<AdminOffers />} />
@@ -78,11 +64,7 @@ function AppRoutes() {
         <Route path="feedback" element={<AdminFeedback />} />
       </Route>
 
-      {/* Customer Routes */}
-      <Route 
-        path="/customer" 
-        element={<ProtectedRoute role="CUSTOMER"><CustomerLayout /></ProtectedRoute>} 
-      >
+      <Route path="/customer" element={<ProtectedRoute role="CUSTOMER"><CustomerLayout /></ProtectedRoute>}>
         <Route index element={<CustomerHome />} />
         <Route path="orders" element={<CustomerOrders />} />
         <Route path="orders/:id" element={<CustomerOrderDetail />} />
@@ -91,28 +73,19 @@ function AppRoutes() {
         <Route path="offers" element={<CustomerOffers />} />
       </Route>
 
-      {/* Vendor Routes */}
-      <Route 
-        path="/vendor" 
-        element={<ProtectedRoute role="VENDOR"><VendorLayout /></ProtectedRoute>} 
-      >
-        <Route index element={<VendorDashboard />} />
-        <Route path="catalogue" element={<VendorCatalogue />} />
-        <Route path="orders/:id" element={<VendorOrderDetail />} />
-        <Route path="offers" element={<VendorOffers />} /> {/* Naya Route */}
+      <Route path="/dealer" element={<ProtectedRoute role="DEALER"><DealerLayout /></ProtectedRoute>}>
+        <Route index element={<DealerDashboard />} />
+        <Route path="catalogue" element={<DealerCatalogue />} />
+        <Route path="orders/:id" element={<DealerOrderDetail />} />
+        <Route path="offers" element={<DealerOffers />} />
       </Route>
 
-      {/* Installer Routes */}
-      <Route 
-        path="/installer" 
-        element={<ProtectedRoute role="INSTALLER"><InstallerLayout /></ProtectedRoute>} 
-      >
+      <Route path="/installer" element={<ProtectedRoute role="INSTALLER"><InstallerLayout /></ProtectedRoute>}>
         <Route index element={<InstallerDashboard />} />
         <Route path="notifications" element={<InstallerNotifications />} />
         <Route path="profile" element={<InstallerProfile />} />
       </Route>
 
-      {/* Default Route */}
       <Route path="/" element={<Navigate to="/login" />} />
     </Routes>
   );

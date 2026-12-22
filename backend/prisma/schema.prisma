@@ -11,7 +11,7 @@ datasource db {
 enum Role {
   ADMIN
   CUSTOMER
-  VENDOR
+  DEALER
   INSTALLER
 }
 
@@ -79,6 +79,12 @@ enum OfferStatus {
   EXPIRED
 }
 
+enum DealerKycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 model Branch {
   id        String   @id @default(uuid())
   name      String   @unique
@@ -108,10 +114,10 @@ model User {
   expoPushToken String?
   lastLoginAt   DateTime?
   
-  vendorProfile    VendorProfile?
+  dealerProfile    DealerProfile?
   installerProfile InstallerProfile?
   customerOrders   Order[]          @relation("CustomerOrders")
-  vendorOrders     Order[]          @relation("VendorOrders")
+  dealerOrders     Order[]          @relation("DealerOrders")
   installerOrders  Order[]          @relation("InstallerOrders")
   complaints       Complaint[]      @relation("CustomerComplaints")
   assignedComplaints Complaint[]    @relation("AssignedComplaints")
@@ -123,16 +129,27 @@ model User {
   updatedAt     DateTime @updatedAt
 }
 
-model VendorProfile {
-  id             String   @id @default(uuid())
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id])
-  businessName   String
-  specialization String?
-  workshopAddress String?
-  notes          String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+model DealerProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id])
+  businessName      String
+  ownerName         String?
+  specialization    String?
+  workshopAddress   String?
+  gstNumber         String?
+  panNumber         String?
+  aadhaarNumber     String?
+  aadhaarFrontUrl   String?
+  aadhaarBackUrl    String?
+  panCardUrl        String?
+  gstCertificateUrl String?
+  shopPhotoUrl      String?
+  kycStatus         DealerKycStatus @default(PENDING)
+  kycRejectionReason String?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
 
 model InstallerProfile {
@@ -205,8 +222,8 @@ model Order {
   orderNo            String   @unique
   customerId         String
   customer           User     @relation("CustomerOrders", fields: [customerId], references: [id])
-  vendorId           String?
-  vendor             User?    @relation("VendorOrders", fields: [vendorId], references: [id])
+  dealerId           String?
+  dealer             User?    @relation("DealerOrders", fields: [dealerId], references: [id])
   installerId        String?
   installer          User?    @relation("InstallerOrders", fields: [installerId], references: [id])
   branchId           String
@@ -305,7 +322,6 @@ model Feedback {
   adminReply      String?
   repliedAt       DateTime?
   editableUntil   DateTime
-  
   media           FeedbackMedia[]
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -340,7 +356,6 @@ model Complaint {
   resolutionNote String?
   resolvedAt     DateTime?
   reopenedCount  Int      @default(0)
-  
   messages       ComplaintMessage[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -382,7 +397,6 @@ model Offer {
   status          OfferStatus @default(DRAFT)
   sentCount       Int      @default(0)
   createdById     String?
-  
   enquiries       Enquiry[]
   interactions    OfferInteraction[]
   createdAt       DateTime @default(now())
@@ -397,7 +411,6 @@ model OfferInteraction {
   user      User     @relation(fields: [userId], references: [id])
   type      String   
   createdAt DateTime @default(now())
-  
   @@unique([offerId, userId, type])
 }
 

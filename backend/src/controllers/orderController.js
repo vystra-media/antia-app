@@ -10,26 +10,25 @@ const generateOrderNo = async () => {
 
 export const createOrder = async (req, res) => {
   try {
-    const { customerId, vendorId, installerId, branchId, totalAmount, items, notes, expectedDeliveryDate } = req.body;
+    const { customerId, dealerId, installerId, branchId, totalAmount, items, notes, expectedDeliveryDate } = req.body;
     const orderNo = await generateOrderNo();
     
-    // Branch ID fix
     let finalBranchId = branchId;
     if (!finalBranchId) {
       const firstBranch = await prisma.branch.findFirst();
-      if (!firstBranch) return res.status(400).json({ message: 'No branch found in database' });
+      if (!firstBranch) return res.status(400).json({ message: 'No branch found' });
       finalBranchId = firstBranch.id;
     }
 
     const order = await prisma.order.create({
       data: {
-        orderNo, customerId, vendorId, installerId: installerId || null, branchId: finalBranchId, totalAmount, notes,
+        orderNo, customerId, dealerId, installerId: installerId || null, branchId: finalBranchId, totalAmount, notes,
         expectedDeliveryDate: expectedDeliveryDate ? new Date(expectedDeliveryDate) : null,
         createdById: req.user.id,
         items: { create: items.map(item => ({ productId: item.productId, quantity: item.quantity, rate: item.rate, amount: item.quantity * item.rate })) },
         statusHistory: { create: { toStatus: 'ORDER_PLACED', changedById: req.user.id, note: 'Deal finalised by Admin' } }
       },
-      include: { items: true, customer: { select: { name: true, phone: true } }, vendor: { select: { name: true, phone: true } } }
+      include: { items: true, customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } } }
     });
     res.status(201).json({ success: true, data: order });
   } catch (error) { res.status(500).json({ message: error.message }); }
@@ -38,7 +37,7 @@ export const createOrder = async (req, res) => {
 export const getOrders = async (req, res) => {
   try {
     const orders = await prisma.order.findMany({
-      include: { customer: { select: { name: true, phone: true } }, vendor: { select: { name: true, phone: true } }, branch: { select: { name: true } } },
+      include: { customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } }, branch: { select: { name: true } } },
       orderBy: { createdAt: 'desc' }
     });
     res.status(200).json({ success: true, count: orders.length, data: orders });
@@ -55,17 +54,17 @@ export const updateOrderStatus = async (req, res) => {
     let allowed = false;
     if (role === 'ADMIN') allowed = true; 
     if (role === 'INSTALLER' && order.status === 'DISPATCHED' && status === 'INSTALLATION') allowed = true;
-    if (!allowed) return res.status(403).json({ message: `Role (${role}) cannot change status from ${order.status} to ${status}` });
+    if (!allowed) return res.status(403).json({ message: `Role (${role}) cannot change status` });
     const updatedOrder = await prisma.order.update({
       where: { id },
       data: {
         status,
         ...(status === 'INSTALLATION' ? { installationCompleted: true, completedAt: new Date() } : {}),
-        statusHistory: { create: { fromStatus: order.status, toStatus: status, changedById: req.user.id, note: note || `Status changed to ${status}` } }
+        statusHistory: { create: { fromStatus: order.status, toStatus: status, changedById: req.user.id, note: note || `Status changed` } }
       }
     });
     if (['PRODUCTION', 'DISPATCHED', 'INSTALLATION'].includes(status)) {
-      await createNotification(order.customerId, 'Order Status Updated', `Your order ${order.orderNo} is now ${status}`, 'ORDER_STATUS', { orderId: order.id });
+      await createNotification(order.customerId, 'Order Status Updated', `Order ${order.orderNo} is now ${status}`, 'ORDER_STATUS', { orderId: order.id });
     }
     res.status(200).json({ success: true, data: updatedOrder });
   } catch (error) { res.status(500).json({ message: error.message }); }
@@ -77,7 +76,7 @@ export const getMyOrders = async (req, res) => {
     const userId = req.user.id;
     let filter = {};
     if (role === 'CUSTOMER') filter.customerId = userId;
-    else if (role === 'VENDOR') filter.vendorId = userId;
+    else if (role === 'DEALER') filter.dealerId = userId;
     else if (role === 'INSTALLER') filter.installerId = userId;
     else return res.status(403).json({ message: 'Admins should use /orders endpoint' });
     
@@ -86,7 +85,7 @@ export const getMyOrders = async (req, res) => {
       include: { 
         items: { include: { product: true } }, 
         customer: { select: { name: true, phone: true, address: true, city: true } }, 
-        vendor: { select: { name: true, phone: true } }, 
+        dealer: { select: { name: true, phone: true } }, 
         installer: { select: { name: true, phone: true } } 
       },
       orderBy: { createdAt: 'desc' }
@@ -122,9 +121,7 @@ export const uploadInstallationPhotos = async (req, res) => {
     const { id } = req.params;
     const { type } = req.body;
     if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No photos uploaded' });
-    
     const photoUrls = req.files.map(file => `https://antia-backend-avga.onrender.com/uploads/installation/${file.filename}`);
-    
     for (let url of photoUrls) {
       await prisma.installationPhoto.create({ data: { orderId: id, type: type || 'AFTER', url: url } });
     }
@@ -139,7 +136,7 @@ export const getOrderById = async (req, res) => {
       where: { id: req.params.id },
       include: {
         customer: { select: { name: true, phone: true, city: true } },
-        vendor: { select: { name: true, phone: true } },
+        dealer: { select: { name: true, phone: true } },
         installer: { select: { name: true, phone: true } },
         items: { include: { product: true } },
         installationPhotos: true,
@@ -147,15 +144,6 @@ export const getOrderById = async (req, res) => {
       }
     });
     if (!order) return res.status(404).json({ message: 'Order not found' });
-
-    if (order.installationPhotos) {
-      order.installationPhotos = order.installationPhotos.map(photo => {
-        let path = photo.url.replace('http://localhost:5000', '').replace('https://antia-backend-avga.onrender.com', '');
-        photo.url = `https://antia-backend-avga.onrender.com${path}`;
-        return photo;
-      });
-    }
-
     res.status(200).json({ success: true, data: order });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };

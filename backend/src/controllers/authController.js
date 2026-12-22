@@ -2,16 +2,15 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../utils/prisma.js';
 
-// Generate JWT
 const generateToken = (id, role) => {
   return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
-// @desc    Register a new user (Customer)
+// @desc    Register a new user (Customer or Dealer with KYC)
 // @route   POST /api/v1/auth/register
 export const registerUser = async (req, res) => {
   try {
-    const { name, phone, password, role } = req.body;
+    const { name, phone, password, role, city } = req.body;
 
     if (!name || !phone || !password) {
       return res.status(400).json({ message: 'Please add all fields' });
@@ -25,12 +24,36 @@ export const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
+    // Agar DEALER role hai, toh KYC details save karo
+    let dealerProfileData = null;
+    if (role === 'DEALER') {
+      dealerProfileData = {
+        create: {
+          businessName: req.body.businessName || 'N/A',
+          ownerName: req.body.ownerName || name,
+          specialization: req.body.specialization || null,
+          workshopAddress: req.body.workshopAddress || null,
+          gstNumber: req.body.gstNumber || null,
+          panNumber: req.body.panNumber || null,
+          aadhaarNumber: req.body.aadhaarNumber || null,
+          aadhaarFrontUrl: req.body.aadhaarFrontUrl || null,
+          aadhaarBackUrl: req.body.aadhaarBackUrl || null,
+          panCardUrl: req.body.panCardUrl || null,
+          gstCertificateUrl: req.body.gstCertificateUrl || null,
+          shopPhotoUrl: req.body.shopPhotoUrl || null,
+          kycStatus: 'PENDING', // Admin approve karega
+        }
+      };
+    }
+
     const user = await prisma.user.create({
       data: {
         name,
         phone,
         passwordHash,
-        role: role || 'CUSTOMER', // Default to customer
+        role: role || 'CUSTOMER',
+        city,
+        ...(dealerProfileData ? { dealerProfile: dealerProfileData } : {})
       },
     });
 
@@ -45,6 +68,7 @@ export const registerUser = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("REGISTER ERROR:", error);
     res.status(500).json({ message: error.message });
   }
 };
@@ -55,9 +79,28 @@ export const loginUser = async (req, res) => {
   try {
     const { phone, password } = req.body;
 
-    const user = await prisma.user.findUnique({ where: { phone } });
+    const user = await prisma.user.findUnique({ 
+      where: { phone },
+      include: { dealerProfile: true } // KYC status check karne ke liye
+    });
 
     if (user && (await bcrypt.compare(password, user.passwordHash))) {
+      
+      // Dealer ka KYC check karo
+      if (user.role === 'DEALER' && user.dealerProfile?.kycStatus === 'PENDING') {
+        return res.status(403).json({ 
+          message: 'Your KYC is pending. Please wait for Admin approval.',
+          kycStatus: 'PENDING'
+        });
+      }
+
+      if (user.role === 'DEALER' && user.dealerProfile?.kycStatus === 'REJECTED') {
+        return res.status(403).json({ 
+          message: `Your KYC was rejected: ${user.dealerProfile.kycRejectionReason || 'Contact Admin'}`,
+          kycStatus: 'REJECTED'
+        });
+      }
+
       // Update last login
       await prisma.user.update({
         where: { id: user.id },

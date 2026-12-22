@@ -1,9 +1,7 @@
 import bcrypt from 'bcryptjs';
 import prisma from '../utils/prisma.js';
 
-// @desc    Create a new user (Customer, Vendor, Installer)
-// @route   POST /api/v1/users
-// @access  Private/Admin
+// @desc    Create a new user (Admin only)
 export const createUser = async (req, res) => {
   try {
     const { name, phone, email, password, role, branchId, address, city } = req.body;
@@ -16,29 +14,27 @@ export const createUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // User create karne ka data object
     let userData = {
-      name,
-      phone,
-      email,
-      passwordHash,
-      role, // ADMIN, CUSTOMER, VENDOR, INSTALLER
-      branchId,
-      address,
-      city,
+      name, phone, email, passwordHash, role, branchId, address, city,
     };
 
-    // Agar role VENDOR hai, toh profile bhi banao
-    if (role === 'VENDOR') {
-      userData.vendorProfile = {
+    // Agar role DEALER hai, toh dealerProfile bhi banao
+    if (role === 'DEALER') {
+      userData.dealerProfile = {
         create: {
           businessName: req.body.businessName || 'N/A',
-          specialization: req.body.specialization || 'N/A',
+          ownerName: req.body.ownerName || name,
+          specialization: req.body.specialization || null,
+          workshopAddress: req.body.workshopAddress || null,
+          gstNumber: req.body.gstNumber || null,
+          panNumber: req.body.panNumber || null,
+          aadhaarNumber: req.body.aadhaarNumber || null,
+          kycStatus: 'VERIFIED', // Admin ne banaya toh verified
         }
       };
     }
 
-    // Agar role INSTALLER hai, toh profile bhi banao
+    // Agar role INSTALLER hai
     if (role === 'INSTALLER') {
       userData.installerProfile = {
         create: {
@@ -49,32 +45,21 @@ export const createUser = async (req, res) => {
       };
     }
 
-    const user = await prisma.user.create({
-      data: userData,
-    });
+    const user = await prisma.user.create({ data: userData });
 
     res.status(201).json({
       success: true,
       data: {
-        id: user.id,
-        name: user.name,
-        phone: user.phone,
-        role: user.role,
+        id: user.id, name: user.name, phone: user.phone, role: user.role,
       },
     });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 // @desc    Get all users (with filters)
-// @route   GET /api/v1/users
-// @access  Private/Admin
 export const getUsers = async (req, res) => {
   try {
     const { role, branchId } = req.query;
-    
-    // Build filter object
     const filter = {};
     if (role) filter.role = role;
     if (branchId) filter.branchId = branchId;
@@ -82,26 +67,32 @@ export const getUsers = async (req, res) => {
     const users = await prisma.user.findMany({
       where: filter,
       select: {
-        id: true,
-        name: true,
-        phone: true,
-        email: true,
-        role: true,
-        city: true,
-        isActive: true,
-        createdAt: true,
-        vendorProfile: true,
+        id: true, name: true, phone: true, email: true,
+        role: true, city: true, isActive: true, createdAt: true,
+        dealerProfile: true,
         installerProfile: true,
       },
       orderBy: { createdAt: 'desc' }
     });
 
-    res.status(200).json({
-      success: true,
-      count: users.length,
-      data: users,
+    res.status(200).json({ success: true, count: users.length, data: users });
+  } catch (error) { res.status(500).json({ message: error.message }); }
+};
+
+// NAYA: Admin Dealer KYC Approve/Reject karega
+export const updateDealerKyc = async (req, res) => {
+  try {
+    const { id } = req.params; // userId
+    const { kycStatus, kycRejectionReason } = req.body;
+
+    const dealer = await prisma.dealerProfile.update({
+      where: { userId: id },
+      data: { 
+        kycStatus, 
+        kycRejectionReason: kycStatus === 'REJECTED' ? kycRejectionReason : null 
+      }
     });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+
+    res.status(200).json({ success: true, data: dealer });
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
