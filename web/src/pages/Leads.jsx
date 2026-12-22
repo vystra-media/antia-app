@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
+import OrderTracker from '../components/OrderTracker';
 import api from '../api';
 import Loader from '../components/Loader';
 import { AuthContext } from '../context/AuthContext';
@@ -75,6 +76,23 @@ function LeadCard({ lead, role, salesPeople, reload }) {
               </div>
             ))}
         </div>
+      )}
+
+      {lead.order && (
+        <div className="mt-3 border border-gray-100 rounded-xl p-3 space-y-3">
+          <div className="flex justify-between items-center gap-2 text-sm">
+            <p className="font-bold text-navy">Order {lead.order.orderNo}</p>
+            {role === 'ADMIN' && <Link to={`/admin/orders/${lead.order.id}`} className="text-brand font-bold">Open</Link>}
+          </div>
+          {lead.order.expectedDeliveryDate && <p className="text-xs text-gray-500">Expected delivery: {date(lead.order.expectedDeliveryDate)}</p>}
+          {lead.order.status === 'CANCELLED'
+            ? <p className="text-sm font-bold text-red-700">Order cancelled</p>
+            : <OrderTracker order={lead.order} vertical />}
+          {lead.order.installationCompleted && <p className="text-sm font-bold text-green-700">✓ Installation complete</p>}
+        </div>
+      )}
+      {role === 'ADMIN' && lead.status === 'WON' && !lead.order && (
+        <Link to={`/admin/create-order?lead=${lead.id}`} className="block text-center mt-3 bg-brand text-white py-2.5 rounded-lg font-bold text-sm">Order banao</Link>
       )}
 
       <div className="flex gap-2 mt-3">

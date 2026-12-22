@@ -23,6 +23,7 @@ const STATEMENTS = [
     "updatedAt" TIMESTAMP(3) NOT NULL,
     CONSTRAINT "Lead_pkey" PRIMARY KEY ("id")
   )`,
+  `ALTER TABLE "Lead" ADD COLUMN IF NOT EXISTS "orderId" TEXT`,
 ];
 
 export default async function ensureSchema() {

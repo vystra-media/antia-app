@@ -442,6 +442,7 @@ model Lead {
   salesCommission      Float?
   dealerCommissionPaid Boolean   @default(false)
   salesCommissionPaid  Boolean   @default(false)
+  orderId              String?
   history              Json      @default("[]")
   closedAt             DateTime?
   createdAt            DateTime  @default(now())

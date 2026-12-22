@@ -30,7 +30,15 @@ export const getLeads = async (req, res) => {
     const ids = [...new Set(leads.flatMap(l => [l.dealerId, l.salesId]).filter(Boolean))];
     const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true } });
     const names = Object.fromEntries(users.map(u => [u.id, u]));
-    res.status(200).json({ success: true, data: leads.map(l => present(l, req.user.role, names)) });
+    const orders = await prisma.order.findMany({
+      where: { id: { in: leads.map(l => l.orderId).filter(Boolean) } },
+      select: {
+        id: true, orderNo: true, status: true, expectedDeliveryDate: true, installationCompleted: true,
+        statusHistory: { select: { toStatus: true, createdAt: true }, orderBy: { createdAt: 'asc' } }
+      }
+    });
+    const byId = Object.fromEntries(orders.map(o => [o.id, o]));
+    res.status(200).json({ success: true, data: leads.map(l => ({ ...present(l, req.user.role, names), order: byId[l.orderId] || null })) });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
@@ -81,6 +89,7 @@ export const updateLead = async (req, res) => {
     const note = String(req.body.note || '').trim().slice(0, 500);
     const status = req.body.status || lead.status;
     if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status' });
+    if (lead.orderId && status !== 'WON') return res.status(400).json({ message: 'An order is already created for this deal. Delete that order first.' });
 
     const money = (value) => {
       if (value === '' || value === null) return null;

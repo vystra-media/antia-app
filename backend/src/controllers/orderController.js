@@ -1,38 +1,90 @@
+import bcrypt from 'bcryptjs';
 import { createNotification } from './notificationController.js';
 import prisma from '../utils/prisma.js';
 import { CERT_PREFIX, withCertificate } from '../utils/certificate.js';
 
 const generateOrderNo = async () => {
-  const year = new Date().getFullYear();
-  const count = await prisma.order.count();
-  const nextNumber = (count + 1).toString().padStart(4, '0');
-  return `ANT-${year}-${nextNumber}`;
+  const prefix = `ANT-${new Date().getFullYear()}-`;
+  // Count ki jagah sabse bada number: order delete hone ke baad number dobara na bane
+  const last = await prisma.order.findFirst({ where: { orderNo: { startsWith: prefix } }, orderBy: { orderNo: 'desc' }, select: { orderNo: true } });
+  const nextNumber = (Number(last?.orderNo.slice(prefix.length)) || 0) + 1;
+  return prefix + String(nextNumber).padStart(4, '0');
 };
+
+const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
 
 export const createOrder = async (req, res) => {
   try {
-    const { customerId, dealerId, installerId, branchId, totalAmount, items, notes, expectedDeliveryDate } = req.body;
-    const orderNo = await generateOrderNo();
-    
+    const { customerId, newCustomer, leadId, installerId, branchId, items, notes, expectedDeliveryDate } = req.body;
+    let { dealerId } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) throw badRequest('Add at least one product');
+    const rows = items.map(item => ({ productId: item.productId, quantity: Number(item.quantity), rate: Number(item.rate) }));
+    if (rows.some(r => !r.productId || !Number.isInteger(r.quantity) || r.quantity < 1 || !Number.isFinite(r.rate) || r.rate < 0)) {
+      throw badRequest('Check product, quantity and rate in every row');
+    }
+
+    let lead = null;
+    if (leadId) {
+      lead = await prisma.lead.findUnique({ where: { id: leadId } });
+      if (!lead || lead.status !== 'WON') throw badRequest('Order can be created only for a Won deal');
+      if (lead.orderId) throw badRequest('Order is already created for this deal');
+      dealerId = lead.dealerId;
+    }
+
     let finalBranchId = branchId;
     if (!finalBranchId) {
       const firstBranch = await prisma.branch.findFirst();
-      if (!firstBranch) return res.status(400).json({ message: 'No branch found' });
+      if (!firstBranch) throw badRequest('No branch found');
       finalBranchId = firstBranch.id;
     }
 
-    const order = await prisma.order.create({
-      data: {
-        orderNo, customerId, dealerId, installerId: installerId || null, branchId: finalBranchId, totalAmount, notes,
-        expectedDeliveryDate: expectedDeliveryDate ? new Date(expectedDeliveryDate) : null,
-        createdById: req.user.id,
-        items: { create: items.map(item => ({ productId: item.productId, quantity: item.quantity, rate: item.rate, amount: item.quantity * item.rate })) },
-        statusHistory: { create: { toStatus: 'ORDER_PLACED', changedById: req.user.id, note: 'Deal finalised by Admin' } }
-      },
-      include: { items: true, customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } } }
+    // Naya customer: usi phone ka customer pehle se ho to wahi use hoga
+    let finalCustomerId = customerId;
+    let createCustomer = null;
+    if (!finalCustomerId) {
+      const name = String(newCustomer?.name || '').trim();
+      const phone = String(newCustomer?.phone || '').trim();
+      if (!name || !phone) throw badRequest('Select a customer');
+      const existing = await prisma.user.findUnique({ where: { phone } });
+      if (existing && existing.role !== 'CUSTOMER') throw badRequest(`This phone number belongs to a ${existing.role} account`);
+      if (existing) finalCustomerId = existing.id;
+      else {
+        const password = String(newCustomer.password || '');
+        if (password.length < 6) throw badRequest('Customer password must be at least 6 characters');
+        createCustomer = { name, phone, role: 'CUSTOMER', city: lead?.city || null, passwordHash: await bcrypt.hash(password, 10) };
+      }
+    }
+
+    const orderNo = await generateOrderNo();
+    const order = await prisma.$transaction(async (tx) => {
+      if (createCustomer) finalCustomerId = (await tx.user.create({ data: createCustomer })).id;
+      const created = await tx.order.create({
+        data: {
+          orderNo, customerId: finalCustomerId, dealerId: dealerId || null, installerId: installerId || null, branchId: finalBranchId,
+          totalAmount: rows.reduce((sum, r) => sum + r.quantity * r.rate, 0), notes,
+          expectedDeliveryDate: expectedDeliveryDate ? new Date(expectedDeliveryDate) : null,
+          createdById: req.user.id,
+          items: { create: rows.map(r => ({ ...r, amount: r.quantity * r.rate })) },
+          statusHistory: { create: { toStatus: 'ORDER_PLACED', changedById: req.user.id, note: 'Deal finalised by Admin' } }
+        },
+        include: { items: true, customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } } }
+      });
+      if (lead) {
+        // orderId: null ki shart se double click par do order nahi banenge
+        const linked = await tx.lead.updateMany({ where: { id: lead.id, orderId: null }, data: { orderId: created.id } });
+        if (!linked.count) throw badRequest('Order is already created for this deal');
+      }
+      return created;
     });
+
+    if (lead) {
+      for (const userId of [lead.salesId, lead.dealerId].filter(Boolean)) {
+        await createNotification(userId, 'Order Created', `Order ${order.orderNo} created for ${lead.customerName}`, 'LEAD', { leadId: lead.id });
+      }
+    }
     res.status(201).json({ success: true, data: order });
-  } catch (error) { res.status(500).json({ message: error.message }); }
+  } catch (error) { res.status(error.status || 500).json({ message: error.message }); }
 };
 
 export const getOrders = async (req, res) => {
@@ -66,6 +118,8 @@ export const updateOrderStatus = async (req, res) => {
     });
     if (['PRODUCTION', 'DISPATCHED', 'INSTALLATION'].includes(status)) {
       await createNotification(order.customerId, 'Order Status Updated', `Order ${order.orderNo} is now ${status}`, 'ORDER_STATUS', { orderId: order.id });
+      const lead = await prisma.lead.findFirst({ where: { orderId: order.id } });
+      if (lead?.salesId) await createNotification(lead.salesId, 'Order Status Updated', `${lead.customerName}: order ${order.orderNo} is now ${status}`, 'LEAD', { leadId: lead.id });
     }
     res.status(200).json({ success: true, data: updatedOrder });
   } catch (error) { res.status(500).json({ message: error.message }); }
@@ -201,6 +255,7 @@ export const deleteOrder = async (req, res) => {
     await prisma.feedbackMedia.deleteMany({ where: { feedback: { orderId: req.params.id } } });
     await prisma.feedback.deleteMany({ where: { orderId: req.params.id } });
     await prisma.order.delete({ where: { id: req.params.id } });
+    await prisma.lead.updateMany({ where: { orderId: req.params.id }, data: { orderId: null } });
     res.status(200).json({ success: true, message: 'Order deleted successfully' });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
