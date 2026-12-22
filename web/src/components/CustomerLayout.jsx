@@ -1,3 +1,4 @@
+import ProfileMenu from './ProfileMenu';
 import { useState, useContext } from 'react';
 import { Outlet } from 'react-router-dom';
 import CustomerSidebar from './CustomerSidebar';
@@ -27,9 +28,7 @@ export default function CustomerLayout() {
 
           <div className="flex items-center gap-3 md:gap-4">
             <NotificationBell />
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base shadow-md">
-              {user?.name?.charAt(0) || 'C'}
-            </div>
+            <ProfileMenu />
           </div>
         </header>
 

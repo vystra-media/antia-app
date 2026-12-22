@@ -1,3 +1,4 @@
+import ProfileMenu from './ProfileMenu';
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
@@ -24,9 +25,7 @@ export default function AdminLayout() {
 
           <div className="flex items-center gap-4">
             <NotificationBell />
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
-              A
-            </div>
+            <ProfileMenu />
           </div>
         </header>
 

@@ -21,7 +21,7 @@ export default function DealerSidebar({ isOpen, setIsOpen }) {
         <div className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" onClick={() => setIsOpen(false)} />
       )}
 
-      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col h-screen shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}>
+      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col h-[100dvh] pb-[env(safe-area-inset-bottom)] shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}>
         <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
           <div className="flex items-center">
             <div className="w-10 h-10 rounded-lg overflow-hidden shadow-sm bg-white">

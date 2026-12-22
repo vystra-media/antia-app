@@ -1,3 +1,4 @@
+import ProfileMenu from './ProfileMenu';
 import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { Outlet } from 'react-router-dom';
@@ -25,9 +26,7 @@ export default function SalesLayout() {
 
           <div className="flex items-center gap-4">
             <NotificationBell />
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base shadow-md">
-              {franchise ? 'F' : 'S'}
-            </div>
+            <ProfileMenu />
           </div>
         </header>
 
