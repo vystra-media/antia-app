@@ -19,10 +19,10 @@ export default function Login() {
     setIsLoading(true);
     try {
       const user = await login(phone, password);
-      if (user.role === 'ADMIN') navigate('/admin');
+      if (user.role === 'ADMIN') navigate('/admin/catalogue');
       else if (user.role === 'CUSTOMER') navigate('/customer');
-      else if (user.role === 'DEALER') navigate('/dealer');
-      else if (user.role === 'INSTALLER') navigate('/installer');
+      else if (user.role === 'DEALER') navigate('/dealer/catalogue');
+      else if (user.role === 'INSTALLER') navigate('/installer/catalogue');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
       setIsLoading(false);

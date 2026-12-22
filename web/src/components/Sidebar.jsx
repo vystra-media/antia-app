@@ -9,12 +9,12 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const location = useLocation();
 
   const menuItems = [
+    { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
     { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
     { name: 'Payments', path: '/admin/payments', icon: IndianRupee },
     { name: 'Users', path: '/admin/users', icon: Users },
     { name: 'Dealers KYC', path: '/admin/dealers', icon: Store }, // NAYA
-    { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
     { name: 'Enquiries', path: '/admin/enquiries', icon: Search },
     { name: 'Complaints', path: '/admin/complaints', icon: MessageSquare },
     { name: 'Feedback', path: '/admin/feedback', icon: Star },

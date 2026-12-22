@@ -82,6 +82,7 @@ function AppRoutes() {
 
       <Route path="/installer" element={<ProtectedRoute role="INSTALLER"><InstallerLayout /></ProtectedRoute>}>
         <Route index element={<InstallerDashboard />} />
+        <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="notifications" element={<InstallerNotifications />} />
         <Route path="profile" element={<InstallerProfile />} />
       </Route>

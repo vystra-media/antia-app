@@ -9,8 +9,8 @@ export default function DealerSidebar({ isOpen, setIsOpen }) {
   const location = useLocation();
 
   const menuItems = [
-    { name: 'My Jobs', path: '/dealer', icon: LayoutDashboard },
     { name: 'Catalogue', path: '/dealer/catalogue', icon: Package },
+    { name: 'My Jobs', path: '/dealer', icon: LayoutDashboard },
     { name: 'Offers', path: '/dealer/offers', icon: Tag },
   ];
 
