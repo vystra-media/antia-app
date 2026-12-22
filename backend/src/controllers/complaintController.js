@@ -17,13 +17,15 @@ export const createComplaint = async (req, res) => {
     const { orderId, category, subject, description, priority } = req.body;
     const complaintNo = await generateComplaintNo();
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const branchId = user.branchId || (await prisma.branch.findFirst())?.id;
+    if (!branchId) return res.status(400).json({ message: 'No branch found' });
 
     const complaint = await prisma.complaint.create({
       data: {
         complaintNo,
         customerId: req.user.id,
         orderId: orderId || null,
-        branchId: user.branchId || "Nashik", 
+        branchId,
         category,
         subject,
         description,

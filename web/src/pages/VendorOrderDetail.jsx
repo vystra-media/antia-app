@@ -37,7 +37,7 @@ export default function VendorOrderDetail() {
       <nav className="bg-navy text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-50">
         <h1 className="text-xl font-bold">Vendor Portal</h1>
         <div className="flex items-center gap-6">
-          <Link to="/vendor" className="hover:text-brandBlue transition">My Jobs</Link>
+          <Link to="/vendor" className="hover:text-brand transition">My Jobs</Link>
           
           <div className="text-navy bg-white rounded-full p-1">
              <NotificationBell />
@@ -53,7 +53,7 @@ export default function VendorOrderDetail() {
       </nav>
 
       <div className="max-w-4xl mx-auto p-8">
-        <Link to="/vendor" className="text-brandBlue font-semibold mb-6 inline-block hover:underline">&larr; Back to Jobs</Link>
+        <Link to="/vendor" className="text-brand font-semibold mb-6 inline-block hover:underline">&larr; Back to Jobs</Link>
         
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
           <div className="flex justify-between items-start mb-8">
@@ -72,7 +72,7 @@ export default function VendorOrderDetail() {
           <div className="relative flex justify-between items-center mb-12 mt-8">
             <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
             <div 
-              className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-brandBlue z-0 transition-all duration-500" 
+              className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-brand z-0 transition-all duration-500" 
               style={{ width: `${(currentStageIndex / (stages.length - 1)) * 100}%` }}
             ></div>
 
@@ -82,13 +82,13 @@ export default function VendorOrderDetail() {
 
               return (
                 <div key={stage} className="relative z-10 flex flex-col items-center">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${isCompleted ? 'bg-brandBlue border-brandBlue text-white' : 'bg-white border-gray-300 text-gray-300'}`}>
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${isCompleted ? 'bg-brand border-brand text-white' : 'bg-white border-gray-300 text-gray-300'}`}>
                     {index === 0 && <Clock size={18} />}
                     {index === 1 && <Package size={18} />}
                     {index === 2 && <Truck size={18} />}
                     {index === 3 && <CheckCircle size={18} />}
                   </div>
-                  <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brandBlue' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
+                  <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brand' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
                     {stage.replace('_', ' ')}
                   </span>
                 </div>

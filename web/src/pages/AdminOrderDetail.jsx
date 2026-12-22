@@ -44,7 +44,7 @@ export default function AdminOrderDetail() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <div className="flex justify-between items-center">
-        <Link to="/admin/orders" className="text-brandBlue font-semibold flex items-center gap-2 hover:underline">
+        <Link to="/admin/orders" className="text-brand font-semibold flex items-center gap-2 hover:underline">
           <ArrowLeft size={20} /> Back to Orders
         </Link>
         <button onClick={handleDelete} className="text-red-600 bg-red-50 px-4 py-2 rounded-lg font-semibold flex items-center gap-2 hover:bg-red-100 transition">
@@ -59,26 +59,26 @@ export default function AdminOrderDetail() {
             <p className="text-gray-500">Customer: {order.customer?.name} ({order.customer?.phone})</p>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-brandBlue">₹ {order.totalAmount.toLocaleString('en-IN')}</p>
+            <p className="text-2xl font-bold text-brand">₹ {order.totalAmount.toLocaleString('en-IN')}</p>
             <p className={`text-sm font-bold ${order.paymentStatus === 'PAID' ? 'text-green-600' : 'text-red-500'}`}>{order.paymentStatus}</p>
           </div>
         </div>
 
         <div className="relative flex justify-between items-center mb-12 mt-8">
           <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
-          <div className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-brandBlue z-0 transition-all duration-500" style={{ width: `${(currentStageIndex / (stages.length - 1)) * 100}%` }}></div>
+          <div className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-brand z-0 transition-all duration-500" style={{ width: `${(currentStageIndex / (stages.length - 1)) * 100}%` }}></div>
           {stages.map((stage, index) => {
             const isCompleted = index <= currentStageIndex;
             const isCurrent = index === currentStageIndex;
             return (
               <div key={stage} className="relative z-10 flex flex-col items-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${isCompleted ? 'bg-brandBlue border-brandBlue text-white' : 'bg-white border-gray-300 text-gray-300'}`}>
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${isCompleted ? 'bg-brand border-brand text-white' : 'bg-white border-gray-300 text-gray-300'}`}>
                   {index === 0 && <Clock size={18} />}
                   {index === 1 && <Package size={18} />}
                   {index === 2 && <Truck size={18} />}
                   {index === 3 && <CheckCircle size={18} />}
                 </div>
-                <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brandBlue' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
+                <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brand' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
                   {stage.replace('_', ' ')}
                 </span>
               </div>

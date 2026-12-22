@@ -40,7 +40,7 @@ export default function AdminDashboard() {
   const statCards = [
     { title: 'Total Orders', value: stats.totalOrders, icon: ShoppingCart, color: 'bg-blue-500', link: '/admin/orders' },
     { title: 'Customers', value: stats.totalUsers, icon: Users, color: 'bg-green-500', link: '/admin/users' },
-    { title: 'Revenue', value: `₹ ${stats.totalRevenue.toLocaleString('en-IN')}`, icon: IndianRupee, color: 'bg-brandOrange', link: '/admin/payments' }, // Yahan link add kiya
+    { title: 'Revenue', value: `₹ ${stats.totalRevenue.toLocaleString('en-IN')}`, icon: IndianRupee, color: 'bg-brand', link: '/admin/payments' }, // Yahan link add kiya
     { title: 'Open Complaints', value: stats.openComplaints, icon: AlertCircle, color: 'bg-red-500', link: '/admin/complaints' },
   ];
 
@@ -56,7 +56,7 @@ export default function AdminDashboard() {
               key={index} 
               onClick={() => stat.link && navigate(stat.link)}
               className={`bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all ${
-                stat.link ? 'cursor-pointer hover:shadow-md hover:border-brandBlue' : ''
+                stat.link ? 'cursor-pointer hover:shadow-md hover:border-brand' : ''
               }`}
             >
               <div className={`p-4 rounded-xl text-white ${stat.color}`}>

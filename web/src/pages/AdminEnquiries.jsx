@@ -52,7 +52,7 @@ export default function AdminEnquiries() {
             <div 
               key={enq.id} 
               onClick={() => setSelectedEnquiry(enq)}
-              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brandBlue transition cursor-pointer flex justify-between items-center"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brand transition cursor-pointer flex justify-between items-center"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-1">
@@ -63,7 +63,7 @@ export default function AdminEnquiries() {
               </div>
               
               <div className="flex gap-2 items-center">
-                <div className="p-3 text-brandBlue bg-blue-50 rounded-lg">
+                <div className="p-3 text-brand bg-blue-50 rounded-lg">
                   <MessageSquare size={20} />
                 </div>
                 <button onClick={(e) => handleDelete(enq.id, e)} className="p-3 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">
@@ -89,7 +89,7 @@ export default function AdminEnquiries() {
                 const isAdmin = msg.senderId !== selectedEnquiry.customerId;
                 return (
                   <div key={msg.id} className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`p-3 rounded-xl text-sm max-w-[80%] ${isAdmin ? 'bg-brandBlue text-white' : 'bg-white border'}`}>
+                    <div className={`p-3 rounded-xl text-sm max-w-[80%] ${isAdmin ? 'bg-brand text-white' : 'bg-white border'}`}>
                       {msg.message}
                     </div>
                   </div>
@@ -98,8 +98,8 @@ export default function AdminEnquiries() {
             </div>
 
             <form onSubmit={handleReply} className="flex gap-2">
-              <input type="text" required value={replyMessage} onChange={(e) => setReplyMessage(e.target.value)} placeholder="Type reply..." className="flex-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-brandBlue" />
-              <button type="submit" className="bg-brandBlue text-white p-3 rounded-lg"><Send size={20} /></button>
+              <input type="text" required value={replyMessage} onChange={(e) => setReplyMessage(e.target.value)} placeholder="Type reply..." className="flex-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-brand" />
+              <button type="submit" className="bg-brand text-white p-3 rounded-lg"><Send size={20} /></button>
             </form>
           </div>
         </div>

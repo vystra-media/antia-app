@@ -90,7 +90,7 @@ export default function AdminFeedback() {
               download 
               target="_blank" 
               rel="noopener noreferrer"
-              className="bg-brandBlue text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-600 transition"
+              className="bg-brand text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brandDark transition"
             >
               <Download size={18} /> Download
             </a>
