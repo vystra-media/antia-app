@@ -5,7 +5,7 @@ const monthKey = (date) => date.toLocaleString('en-IN', { month: 'short', timeZo
 
 export const getAdminSummary = async (req, res) => {
   try {
-    const [orders, payments, userGroups, pendingKyc, openComplaints, newEnquiries] = await Promise.all([
+    const [orders, payments, userGroups, pendingKyc, openComplaints, newEnquiries, newLeads] = await Promise.all([
       prisma.order.findMany({
         select: {
           id: true, orderNo: true, status: true, totalAmount: true, installerId: true,
@@ -19,9 +19,10 @@ export const getAdminSummary = async (req, res) => {
       prisma.dealerProfile.count({ where: { kycStatus: 'PENDING' } }),
       prisma.complaint.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
       prisma.enquiry.count({ where: { status: 'NEW' } }),
+      prisma.lead.count({ where: { status: 'NEW' } }),
     ]);
 
-    const users = { ADMIN: 0, CUSTOMER: 0, DEALER: 0, INSTALLER: 0 };
+    const users = { ADMIN: 0, CUSTOMER: 0, DEALER: 0, INSTALLER: 0, SALES: 0 };
     userGroups.forEach(g => { users[g.role] = g._count.role; });
 
     const stages = STAGES.map(status => ({ status, count: 0, pending: 0 }));
@@ -57,7 +58,7 @@ export const getAdminSummary = async (req, res) => {
         pendingAmount,
         users,
         totalUsers: Object.values(users).reduce((a, b) => a + b, 0),
-        pendingKyc, openComplaints, newEnquiries, unassigned,
+        pendingKyc, openComplaints, newEnquiries, newLeads, unassigned,
         stages,
         dues: dues.slice(0, 8),
         dueCount: dues.length,

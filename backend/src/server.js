@@ -9,6 +9,8 @@ import authRoutes from './routes/authRoutes.js';
 import offerRoutes from './routes/offerRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js'; 
 import paymentRoutes from './routes/paymentRoutes.js';
+import leadRoutes from './routes/leadRoutes.js';
+import ensureSchema from './utils/ensureSchema.js';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -44,6 +46,7 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/offers', offerRoutes);
 app.use('/api/v1/enquiries', enquiryRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/leads', leadRoutes);
 
 // Serve uploaded files statically
 const __dirname = path.resolve();
@@ -59,6 +62,7 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Database mein nayi cheez jod kar server chalu karo. Fail ho to bhi server chale.
+ensureSchema()
+  .catch((error) => console.error('SCHEMA UPDATE FAILED:', error))
+  .finally(() => app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`)));

@@ -13,6 +13,7 @@ enum Role {
   CUSTOMER
   DEALER
   INSTALLER
+  SALES
 }
 
 enum OrderStatus {
@@ -424,4 +425,25 @@ model Notification {
   data      Json?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+// Dealer/Sales ki lead: status NEW, CONTACTED, QUOTED, WON, LOST
+model Lead {
+  id                   String    @id @default(uuid())
+  customerName         String
+  customerPhone        String
+  city                 String?
+  requirement          String
+  status               String    @default("NEW")
+  dealerId             String?
+  salesId              String?
+  dealValue            Float?
+  dealerCommission     Float?
+  salesCommission      Float?
+  dealerCommissionPaid Boolean   @default(false)
+  salesCommissionPaid  Boolean   @default(false)
+  history              Json      @default("[]")
+  closedAt             DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 }

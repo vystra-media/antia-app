@@ -115,7 +115,7 @@ export default function AdminUsers() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {[['ALL', 'All'], ['CUSTOMER', 'Customers'], ['DEALER', 'Dealers'], ['INSTALLER', 'Installers'], ['ADMIN', 'Admins']].map(([role, label]) => (
+        {[['ALL', 'All'], ['CUSTOMER', 'Customers'], ['DEALER', 'Dealers'], ['INSTALLER', 'Installers'], ['SALES', 'Sales'], ['ADMIN', 'Admins']].map(([role, label]) => (
           <button key={role} onClick={() => setParams(role === 'ALL' ? {} : { role })} className={`px-3 py-1.5 rounded-full text-sm font-semibold ${roleFilter === role ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-600'}`}>
             {label} ({role === 'ALL' ? users.length : users.filter(u => u.role === role).length})
           </button>
@@ -199,6 +199,7 @@ export default function AdminUsers() {
                   <option value="CUSTOMER">Customer</option>
                   <option value="DEALER">Dealer</option>
                   <option value="INSTALLER">Installer</option>
+                  <option value="SALES">Sales Manager</option>
                   <option value="ADMIN">Admin</option>
                 </select>
               </div>

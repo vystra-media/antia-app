@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Gift, LogOut, IndianRupee, Search, Star, X, Store } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Gift, LogOut, IndianRupee, Search, Star, X, Store, Briefcase } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -11,6 +11,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const menuItems = [
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
     { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
+    { name: 'Leads', path: '/admin/leads', icon: Briefcase },
     { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
     { name: 'Payments', path: '/admin/payments', icon: IndianRupee },
     { name: 'Users', path: '/admin/users', icon: Users },

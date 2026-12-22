@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, Gift, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Package, Gift, LogOut, X } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -10,6 +10,7 @@ export default function DealerSidebar({ isOpen, setIsOpen }) {
 
   const menuItems = [
     { name: 'Catalogue', path: '/dealer/catalogue', icon: Package },
+    { name: 'My Leads', path: '/dealer/leads', icon: Briefcase },
     { name: 'My Jobs', path: '/dealer', icon: LayoutDashboard },
     { name: 'Wishes', path: '/dealer/wishes', icon: Gift },
   ];

@@ -140,9 +140,10 @@ export const deleteUser = async (req, res) => {
       prisma.complaint.count({ where: { OR: [{ customerId: id }, { assignedToId: id }] } }),
       prisma.feedback.count({ where: { customerId: id } }),
       prisma.enquiry.count({ where: { customerId: id } }),
+      prisma.lead.count({ where: { OR: [{ dealerId: id }, { salesId: id }] } }),
     ]);
     if (counts.some(n => n > 0)) {
-      return res.status(400).json({ message: 'This user has orders, enquiries or complaints, so it cannot be deleted. Use Block instead.' });
+      return res.status(400).json({ message: 'This user has orders, leads, enquiries or complaints, so it cannot be deleted. Use Block instead.' });
     }
 
     await prisma.$transaction([

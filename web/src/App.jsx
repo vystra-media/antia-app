@@ -18,6 +18,8 @@ import AdminUsers from './pages/AdminUsers';
 import AdminCatalogue from './pages/AdminCatalogue';
 import AdminWishes from './pages/AdminWishes';
 import Wishes from './pages/Wishes';
+import Leads from './pages/Leads';
+import SalesLayout from './components/SalesLayout';
 import CustomerLayout from './components/CustomerLayout'; 
 import CustomerHome from './pages/CustomerHome'; 
 import CustomerOrders from './pages/CustomerOrders'; 
@@ -59,6 +61,7 @@ function AppRoutes() {
         <Route path="catalogue" element={<AdminCatalogue />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="wishes" element={<AdminWishes />} />
+        <Route path="leads" element={<Leads />} />
         <Route path="create-order" element={<AdminCreateOrder />} />
         <Route path="payments" element={<AdminPayments />} />
         <Route path="enquiries" element={<AdminEnquiries />} />
@@ -78,6 +81,7 @@ function AppRoutes() {
         <Route index element={<DealerDashboard />} />
         <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="orders/:id" element={<DealerOrderDetail />} />
+        <Route path="leads" element={<Leads />} />
         <Route path="wishes" element={<Wishes />} />
       </Route>
 
@@ -86,6 +90,13 @@ function AppRoutes() {
         <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="notifications" element={<InstallerNotifications />} />
         <Route path="profile" element={<InstallerProfile />} />
+        <Route path="wishes" element={<Wishes />} />
+      </Route>
+
+      <Route path="/sales" element={<ProtectedRoute role="SALES"><SalesLayout /></ProtectedRoute>}>
+        <Route index element={<Leads />} />
+        <Route path="leads" element={<Leads />} />
+        <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="wishes" element={<Wishes />} />
       </Route>
 

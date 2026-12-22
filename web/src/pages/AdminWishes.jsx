@@ -6,7 +6,7 @@ import WishCard from '../components/WishCard';
 import { FESTIVALS } from '../utils/festivals';
 import { X, Send, Trash2 } from 'lucide-react';
 
-const AUDIENCES = { ALL: 'Everyone', CUSTOMER: 'Customers', DEALER: 'Dealers', INSTALLER: 'Installers' };
+const AUDIENCES = { ALL: 'Everyone', CUSTOMER: 'Customers', DEALER: 'Dealers', INSTALLER: 'Installers', SALES: 'Sales Team' };
 
 export default function AdminWishes() {
   const [sent, setSent] = useState(null);

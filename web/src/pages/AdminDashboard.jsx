@@ -2,7 +2,7 @@ import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
-import { ShoppingCart, Users, IndianRupee, AlertCircle, Clock, Store, Wrench, User, Search, Plus, Phone, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Users, IndianRupee, AlertCircle, Clock, Store, Wrench, User, Search, Plus, Phone, ChevronRight, Briefcase } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { money } from '../utils/payments';
 
@@ -48,8 +48,10 @@ export default function AdminDashboard() {
     { title: 'Customers', value: users.CUSTOMER, icon: User, link: '/admin/users?role=CUSTOMER' },
     { title: 'Dealers', value: users.DEALER, icon: Store, link: '/admin/users?role=DEALER' },
     { title: 'Installers', value: users.INSTALLER, icon: Wrench, link: '/admin/users?role=INSTALLER' },
+    { title: 'Sales Team', value: users.SALES, icon: Briefcase, link: '/admin/users?role=SALES' },
   ];
   const attention = [
+    { label: 'New leads', count: stats.newLeads, link: '/admin/leads?status=NEW', icon: Briefcase },
     { label: 'Dealers waiting for KYC approval', count: stats.pendingKyc, link: '/admin/dealers', icon: Store },
     { label: 'New enquiries', count: stats.newEnquiries, link: '/admin/enquiries', icon: Search },
     { label: 'Orders without installer', count: stats.unassigned, link: '/admin/orders', icon: Wrench },
@@ -73,7 +75,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
         {peopleCards.map(({ title, value, icon: Icon, link }) => (
           <Link key={title} to={link} className={`${card} p-4 flex items-center gap-3 hover:border-brand hover:shadow-md`}>
             <div className="w-10 h-10 shrink-0 rounded-xl bg-brandLight text-brand flex items-center justify-center"><Icon size={20} /></div>

@@ -23,6 +23,7 @@ export default function Login() {
       if (user.role === 'ADMIN') navigate('/admin');
       else if (user.role === 'CUSTOMER') navigate('/customer');
       else if (user.role === 'DEALER') navigate('/dealer/catalogue');
+      else if (user.role === 'SALES') navigate('/sales/catalogue');
       else if (user.role === 'INSTALLER') navigate('/installer/catalogue');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
