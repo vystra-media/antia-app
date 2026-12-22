@@ -18,6 +18,15 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
+  // Doosre tab mein login/logout ho to is tab ko bhi refresh karo
+  useEffect(() => {
+    const syncSession = (e) => {
+      if (e.key === null || (e.key === 'user' && e.newValue)) window.location.reload();
+    };
+    window.addEventListener('storage', syncSession);
+    return () => window.removeEventListener('storage', syncSession);
+  }, []);
+
   const login = async (phone, password) => {
     // Login karte waqt purana token saaf karo
     localStorage.removeItem('token');
