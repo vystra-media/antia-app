@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
-import { CheckCircle, XCircle, Eye, Phone, MapPin } from 'lucide-react';
+import { CheckCircle, XCircle, Eye, Phone } from 'lucide-react';
 
 export default function AdminDealers() {
   const [dealers, setDealers] = useState([]);

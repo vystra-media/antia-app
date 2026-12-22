@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Tag, LogOut, IndianRupee, Search, Star, X } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Tag, LogOut, IndianRupee, Search, Star, X, Store } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -13,6 +13,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
     { name: 'Payments', path: '/admin/payments', icon: IndianRupee },
     { name: 'Users', path: '/admin/users', icon: Users },
+    { name: 'Dealers KYC', path: '/admin/dealers', icon: Store }, // NAYA
     { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
     { name: 'Enquiries', path: '/admin/enquiries', icon: Search },
     { name: 'Complaints', path: '/admin/complaints', icon: MessageSquare },
@@ -27,7 +28,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
       )}
 
       <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 flex flex-col h-screen shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}>
-        
         <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
           <div className="flex items-center">
             <div className="w-10 h-10 rounded-lg overflow-hidden shadow-sm bg-white">
@@ -35,7 +35,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             </div>
             <div className="ml-3">
               <h2 className="font-bold text-navy text-sm">Antia</h2>
-              <p className="text-[9px] text-gray-500 uppercase tracking-widest">Interior Studios</p>
+              <p className="text-[9px] text-gray-500 uppercase tracking-widest">Admin</p>
             </div>
           </div>
           <button onClick={() => setIsOpen(false)} className="md:hidden text-gray-500 hover:text-red-500">
