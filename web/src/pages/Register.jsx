@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
@@ -56,7 +57,7 @@ export default function Register() {
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Full Name</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                 <User className="h-4 w-4 text-brand" />
               </div>
               <input 
@@ -74,7 +75,7 @@ export default function Register() {
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                 <Phone className="h-4 w-4 text-brand" />
               </div>
               <input 
@@ -92,11 +93,11 @@ export default function Register() {
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">Password</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                 <Lock className="h-4 w-4 text-brand" />
               </div>
-              <input 
-                type="password" 
+              <PasswordInput 
+                 
                 name="password" 
                 value={formData.password} 
                 onChange={handleChange} 
@@ -110,7 +111,7 @@ export default function Register() {
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">City (Optional)</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                 <MapPin className="h-4 w-4 text-brand" />
               </div>
               <input 

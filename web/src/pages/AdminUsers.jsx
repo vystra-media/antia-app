@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../api';
@@ -178,7 +179,7 @@ export default function AdminUsers() {
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">{editing ? 'New Password (leave blank to keep old)' : 'Password'}</label>
-                <input type="password" name="password" value={formData.password} onChange={handleChange} required={!editing} minLength={6} autoComplete="new-password" className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
+                <PasswordInput  name="password" value={formData.password} onChange={handleChange} required={!editing} minLength={6} autoComplete="new-password" className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Role</label>

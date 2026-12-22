@@ -33,6 +33,7 @@ import InstallerLayout from './components/InstallerLayout';
 import InstallerNotifications from './pages/InstallerNotifications';
 import InstallerProfile from './pages/InstallerProfile';
 import { useContext } from 'react';
+import RequestStatus from './components/RequestStatus';
 
 const ProtectedRoute = ({ children, role }) => {
   const { user, loading } = useContext(AuthContext);
@@ -97,6 +98,7 @@ export default function App() {
     <AuthProvider>
       <Router>
         <AppRoutes />
+        <RequestStatus />
       </Router>
     </AuthProvider>
   );

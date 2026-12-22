@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
@@ -73,7 +74,7 @@ export default function DealerRegister() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder="Full Name" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="phone" value={formData.phone} onChange={handleChange} required placeholder="Phone Number" className="p-2.5 border rounded-lg text-sm" />
-            <input type="password" name="password" value={formData.password} onChange={handleChange} required placeholder="Password" className="p-2.5 border rounded-lg text-sm" />
+            <PasswordInput  name="password" value={formData.password} onChange={handleChange} required placeholder="Password" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="City" className="p-2.5 border rounded-lg text-sm" />
           </div>
 
