@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { createNotification } from './notificationController.js';
 import prisma from '../utils/prisma.js';
+import { franchiseOwners } from '../utils/branches.js';
 import { CERT_PREFIX, withCertificate } from '../utils/certificate.js';
 
 const generateOrderNo = async () => {
@@ -32,12 +33,12 @@ export const createOrder = async (req, res) => {
       dealerId = lead.dealerId;
     }
 
-    let finalBranchId = branchId;
-    if (!finalBranchId) {
-      const firstBranch = await prisma.branch.findFirst();
-      if (!firstBranch) throw badRequest('No branch found');
-      finalBranchId = firstBranch.id;
-    }
+    const wanted = lead?.branchId || branchId;
+    const branch = wanted
+      ? await prisma.branch.findUnique({ where: { id: wanted } })
+      : await prisma.branch.findFirst({ where: { marginPercent: null }, orderBy: { createdAt: 'asc' } });
+    if (!branch) throw badRequest('No branch found');
+    const finalBranchId = branch.id;
 
     // Naya customer: usi phone ka customer pehle se ho to wahi use hoga
     let finalCustomerId = customerId;
@@ -61,7 +62,7 @@ export const createOrder = async (req, res) => {
       if (createCustomer) finalCustomerId = (await tx.user.create({ data: createCustomer })).id;
       const created = await tx.order.create({
         data: {
-          orderNo, customerId: finalCustomerId, dealerId: dealerId || null, installerId: installerId || null, branchId: finalBranchId,
+          orderNo, customerId: finalCustomerId, dealerId: dealerId || null, installerId: installerId || null, branchId: finalBranchId, franchisePercent: branch.marginPercent,
           totalAmount: rows.reduce((sum, r) => sum + r.quantity * r.rate, 0), notes,
           expectedDeliveryDate: expectedDeliveryDate ? new Date(expectedDeliveryDate) : null,
           createdById: req.user.id,
@@ -72,7 +73,7 @@ export const createOrder = async (req, res) => {
       });
       if (lead) {
         // orderId: null ki shart se double click par do order nahi banenge
-        const linked = await tx.lead.updateMany({ where: { id: lead.id, orderId: null }, data: { orderId: created.id } });
+        const linked = await tx.lead.updateMany({ where: { id: lead.id, orderId: null }, data: { orderId: created.id, branchId: finalBranchId } });
         if (!linked.count) throw badRequest('Order is already created for this deal');
       }
       return created;
@@ -82,6 +83,9 @@ export const createOrder = async (req, res) => {
       for (const userId of [lead.salesId, lead.dealerId].filter(Boolean)) {
         await createNotification(userId, 'Order Created', `Order ${order.orderNo} created for ${lead.customerName}`, 'LEAD', { leadId: lead.id });
       }
+    }
+    for (const owner of await franchiseOwners(finalBranchId)) {
+      await createNotification(owner.id, 'New Franchise Order', `Order ${order.orderNo} has been created`, 'FRANCHISE', { orderId: order.id });
     }
     res.status(201).json({ success: true, data: order });
   } catch (error) { res.status(error.status || 500).json({ message: error.message }); }
@@ -118,6 +122,9 @@ export const updateOrderStatus = async (req, res) => {
     });
     if (['PRODUCTION', 'DISPATCHED', 'INSTALLATION'].includes(status)) {
       await createNotification(order.customerId, 'Order Status Updated', `Order ${order.orderNo} is now ${status}`, 'ORDER_STATUS', { orderId: order.id });
+      for (const owner of await franchiseOwners(order.branchId)) {
+        await createNotification(owner.id, 'Order Status Updated', `Order ${order.orderNo} is now ${status}`, 'FRANCHISE', { orderId: order.id });
+      }
       const lead = await prisma.lead.findFirst({ where: { orderId: order.id } });
       if (lead?.salesId) await createNotification(lead.salesId, 'Order Status Updated', `${lead.customerName}: order ${order.orderNo} is now ${status}`, 'LEAD', { leadId: lead.id });
     }

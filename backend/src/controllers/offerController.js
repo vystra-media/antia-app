@@ -2,7 +2,7 @@ import prisma from '../utils/prisma.js';
 import { createNotification } from './notificationController.js';
 
 // Sirf festival wishes. (Database table ka naam 'Offer' hi hai; template ka naam bannerUrl mein rehta hai.)
-const AUDIENCES = ['ALL', 'CUSTOMER', 'DEALER', 'INSTALLER', 'SALES'];
+const AUDIENCES = ['ALL', 'CUSTOMER', 'DEALER', 'INSTALLER', 'SALES', 'FRANCHISE'];
 
 export const createOffer = async (req, res) => {
   try {
@@ -23,7 +23,7 @@ export const createOffer = async (req, res) => {
     });
 
     const users = await prisma.user.findMany({
-      where: { isActive: true, role: audience === 'ALL' ? { in: ['CUSTOMER', 'DEALER', 'INSTALLER', 'SALES'] } : audience },
+      where: { isActive: true, role: audience === 'ALL' ? { in: ['CUSTOMER', 'DEALER', 'INSTALLER', 'SALES', 'FRANCHISE'] } : audience },
       select: { id: true }
     });
     for (const user of users) {

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Gift, LogOut, IndianRupee, Search, Star, X, Store, Briefcase } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Gift, LogOut, IndianRupee, Search, Star, X, Store, Briefcase, Building2 } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -16,6 +16,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Payments', path: '/admin/payments', icon: IndianRupee },
     { name: 'Users', path: '/admin/users', icon: Users },
     { name: 'Dealers KYC', path: '/admin/dealers', icon: Store }, // NAYA
+    { name: 'Franchise', path: '/admin/franchise', icon: Building2 },
     { name: 'Enquiries', path: '/admin/enquiries', icon: Search },
     { name: 'Complaints', path: '/admin/complaints', icon: MessageSquare },
     { name: 'Feedback', path: '/admin/feedback', icon: Star },

@@ -15,7 +15,7 @@ export const createUser = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, salt);
 
     let userData = {
-      name, phone, email, passwordHash, role, branchId, address, city,
+      name, phone, email, passwordHash, role, branchId: branchId || null, address, city,
     };
 
     // Agar role DEALER hai, toh dealerProfile bhi banao
@@ -68,7 +68,7 @@ export const getUsers = async (req, res) => {
       where: filter,
       select: {
         id: true, name: true, phone: true, email: true,
-        role: true, city: true, isActive: true, createdAt: true,
+        role: true, city: true, isActive: true, createdAt: true, branchId: true,
         dealerProfile: true,
         installerProfile: true,
       },
@@ -101,7 +101,7 @@ export const updateDealerKyc = async (req, res) => {
 export const updateUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, phone, city, password, isActive } = req.body;
+    const { name, phone, city, password, isActive, branchId } = req.body;
     const data = {};
 
     if (name !== undefined) {
@@ -115,6 +115,7 @@ export const updateUser = async (req, res) => {
       data.phone = phone.trim();
     }
     if (city !== undefined) data.city = city;
+    if (branchId !== undefined) data.branchId = branchId || null;
     if (password) {
       if (password.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
       data.passwordHash = await bcrypt.hash(password, 10);

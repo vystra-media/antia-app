@@ -22,7 +22,7 @@ export const getAdminSummary = async (req, res) => {
       prisma.lead.count({ where: { status: 'NEW' } }),
     ]);
 
-    const users = { ADMIN: 0, CUSTOMER: 0, DEALER: 0, INSTALLER: 0, SALES: 0 };
+    const users = { ADMIN: 0, CUSTOMER: 0, DEALER: 0, INSTALLER: 0, SALES: 0, FRANCHISE: 0 };
     userGroups.forEach(g => { users[g.role] = g._count.role; });
 
     const stages = STAGES.map(status => ({ status, count: 0, pending: 0 }));

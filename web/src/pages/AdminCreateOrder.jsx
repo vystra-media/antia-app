@@ -15,9 +15,10 @@ export default function AdminCreateOrder() {
   const leadId = useSearchParams()[0].get('lead');
   const [lead, setLead] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [branches, setBranches] = useState([]);
   const [saving, setSaving] = useState(false);
   const [password, setPassword] = useState('');
-  const [formData, setFormData] = useState({ customerId: '', dealerId: '', installerId: '', expectedDeliveryDate: '' });
+  const [formData, setFormData] = useState({ customerId: '', dealerId: '', installerId: '', branchId: '', expectedDeliveryDate: '' });
   const [items, setItems] = useState([{ productId: '', quantity: 1, rate: '' }]);
   const setItem = (index, key, value) => setItems(items.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
   const total = items.reduce((sum, i) => sum + Number(i.quantity || 0) * Number(i.rate || 0), 0);
@@ -35,13 +36,14 @@ export default function AdminCreateOrder() {
         setDealers(dealerRes.data.data.filter(d => d.isActive && d.dealerProfile?.kycStatus !== 'PENDING' && d.dealerProfile?.kycStatus !== 'REJECTED'));
         setInstallers(instRes.data.data.filter(u => u.isActive));
         setProducts(prodRes.data.data);
+        setBranches((await api.get('/branches')).data.data);
         if (leadId) {
           // Won deal se aaye hain: customer, dealer aur amount pehle se bhar do
           const found = (await api.get('/leads')).data.data.find(l => l.id === leadId);
           if (!found || found.status !== 'WON' || found.order) return setFailed(true);
           setLead(found);
           const existing = custRes.data.data.find(u => u.phone === found.customerPhone);
-          setFormData(f => ({ ...f, customerId: existing?.id || '', dealerId: found.dealerId || '' }));
+          setFormData(f => ({ ...f, customerId: existing?.id || '', dealerId: found.dealerId || '', branchId: found.branchId || '' }));
           setItems([{ productId: '', quantity: 1, rate: found.dealValue || '' }]);
         }
       } catch (error) {
@@ -64,6 +66,7 @@ export default function AdminCreateOrder() {
         newCustomer: lead && !formData.customerId ? { name: lead.customerName, phone: lead.customerPhone, password } : undefined,
         dealerId: formData.dealerId || null,
         installerId: formData.installerId || null,
+        branchId: formData.branchId || undefined,
         expectedDeliveryDate: formData.expectedDeliveryDate || null,
         items: items.map(i => ({ productId: i.productId, quantity: Number(i.quantity), rate: Number(i.rate) })),
       });
@@ -120,6 +123,13 @@ export default function AdminCreateOrder() {
                 </select>
               </div>
             )}
+            <div>
+              <label className={label}>Branch / Franchise</label>
+              <select required disabled={Boolean(lead?.branchId)} value={formData.branchId} onChange={(e) => setFormData({...formData, branchId: e.target.value})} className={box}>
+                <option value="">Select Branch</option>
+                {branches.map(b => <option key={b.id} value={b.id}>{b.name}{b.marginPercent != null ? ` (Franchise ${b.marginPercent}%)` : ''}</option>)}
+              </select>
+            </div>
             <div>
               <label className={label}>Installer (Optional)</label>
               <select value={formData.installerId} onChange={(e) => setFormData({...formData, installerId: e.target.value})} className={box}>

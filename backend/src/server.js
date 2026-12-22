@@ -10,6 +10,7 @@ import offerRoutes from './routes/offerRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js'; 
 import paymentRoutes from './routes/paymentRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
+import branchRoutes from './routes/branchRoutes.js';
 import ensureSchema from './utils/ensureSchema.js';
 import express from 'express';
 import cors from 'cors';
@@ -46,6 +47,7 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/offers', offerRoutes);
 app.use('/api/v1/enquiries', enquiryRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/branches', branchRoutes);
 app.use('/api/v1/leads', leadRoutes);
 
 // Serve uploaded files statically

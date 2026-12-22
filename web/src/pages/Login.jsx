@@ -24,6 +24,7 @@ export default function Login() {
       else if (user.role === 'CUSTOMER') navigate('/customer');
       else if (user.role === 'DEALER') navigate('/dealer/catalogue');
       else if (user.role === 'SALES') navigate('/sales/catalogue');
+      else if (user.role === 'FRANCHISE') navigate('/franchise');
       else if (user.role === 'INSTALLER') navigate('/installer/catalogue');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');

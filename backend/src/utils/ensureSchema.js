@@ -24,6 +24,11 @@ const STATEMENTS = [
     CONSTRAINT "Lead_pkey" PRIMARY KEY ("id")
   )`,
   `ALTER TABLE "Lead" ADD COLUMN IF NOT EXISTS "orderId" TEXT`,
+  `ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'FRANCHISE'`,
+  `ALTER TABLE "Branch" ADD COLUMN IF NOT EXISTS "marginPercent" DOUBLE PRECISION`,
+  `ALTER TABLE "Lead" ADD COLUMN IF NOT EXISTS "branchId" TEXT`,
+  `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "franchisePercent" DOUBLE PRECISION`,
+  `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "franchisePaidAmount" DOUBLE PRECISION NOT NULL DEFAULT 0`,
 ];
 
 export default async function ensureSchema() {

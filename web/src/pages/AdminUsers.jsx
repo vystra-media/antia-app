@@ -15,14 +15,16 @@ export default function AdminUsers() {
   const roleFilter = params.get('role') || 'ALL';
   
   const [formData, setFormData] = useState({
-    name: '', phone: '', password: '', role: 'CUSTOMER', city: ''
+    name: '', phone: '', password: '', role: 'CUSTOMER', city: '', branchId: ''
   });
   const [editing, setEditing] = useState(null);
+  const [branches, setBranches] = useState([]);
+  useEffect(() => { api.get('/branches').then(res => setBranches(res.data.data)).catch(console.error); }, []);
   const { user: me } = useContext(AuthContext);
 
-  const emptyForm = { name: '', phone: '', password: '', role: 'CUSTOMER', city: '' };
+  const emptyForm = { name: '', phone: '', password: '', role: 'CUSTOMER', city: '', branchId: '' };
   const openAdd = () => { setEditing(null); setFormData(emptyForm); setShowModal(true); };
-  const openEdit = (u) => { setEditing(u); setFormData({ name: u.name, phone: u.phone, password: '', role: u.role, city: u.city || '' }); setShowModal(true); };
+  const openEdit = (u) => { setEditing(u); setFormData({ name: u.name, phone: u.phone, password: '', role: u.role, city: u.city || '', branchId: u.branchId || '' }); setShowModal(true); };
 
   const toggleBlock = async (u) => {
     if (!window.confirm(u.isActive ? `Block ${u.name}? They will not be able to login.` : `Unblock ${u.name}?`)) return;
@@ -71,8 +73,8 @@ export default function AdminUsers() {
     e.preventDefault();
     try {
       if (editing) {
-        const { name, phone, city, password } = formData;
-        await api.patch(`/users/${editing.id}`, { name, phone, city, password });
+        const { name, phone, city, password, branchId } = formData;
+        await api.patch(`/users/${editing.id}`, { name, phone, city, password, branchId });
         if (password) alert('New password saved. Please share it with the user.');
       } else {
         await api.post('/users', formData);
@@ -115,7 +117,7 @@ export default function AdminUsers() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {[['ALL', 'All'], ['CUSTOMER', 'Customers'], ['DEALER', 'Dealers'], ['INSTALLER', 'Installers'], ['SALES', 'Sales'], ['ADMIN', 'Admins']].map(([role, label]) => (
+        {[['ALL', 'All'], ['CUSTOMER', 'Customers'], ['DEALER', 'Dealers'], ['INSTALLER', 'Installers'], ['SALES', 'Sales'], ['FRANCHISE', 'Franchise'], ['ADMIN', 'Admins']].map(([role, label]) => (
           <button key={role} onClick={() => setParams(role === 'ALL' ? {} : { role })} className={`px-3 py-1.5 rounded-full text-sm font-semibold ${roleFilter === role ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-600'}`}>
             {label} ({role === 'ALL' ? users.length : users.filter(u => u.role === role).length})
           </button>
@@ -201,8 +203,18 @@ export default function AdminUsers() {
                   <option value="INSTALLER">Installer</option>
                   <option value="SALES">Sales Manager</option>
                   <option value="ADMIN">Admin</option>
+                  {formData.role === 'FRANCHISE' && <option value="FRANCHISE">Franchise Owner</option>}
                 </select>
               </div>
+              {['DEALER', 'SALES', 'INSTALLER'].includes(formData.role) && (
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Branch / Franchise</label>
+                  <select name="branchId" value={formData.branchId} onChange={handleChange} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none bg-white">
+                    <option value="">Not set (Antia company)</option>
+                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}{b.marginPercent != null ? ' (Franchise)' : ''}</option>)}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">City</label>
                 <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />

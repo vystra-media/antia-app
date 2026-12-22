@@ -19,6 +19,7 @@ import AdminCatalogue from './pages/AdminCatalogue';
 import AdminWishes from './pages/AdminWishes';
 import Wishes from './pages/Wishes';
 import Leads from './pages/Leads';
+import Franchise from './pages/Franchise';
 import SalesLayout from './components/SalesLayout';
 import CustomerLayout from './components/CustomerLayout'; 
 import CustomerHome from './pages/CustomerHome'; 
@@ -62,6 +63,7 @@ function AppRoutes() {
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="wishes" element={<AdminWishes />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="franchise" element={<Franchise />} />
         <Route path="create-order" element={<AdminCreateOrder />} />
         <Route path="payments" element={<AdminPayments />} />
         <Route path="enquiries" element={<AdminEnquiries />} />
@@ -95,6 +97,13 @@ function AppRoutes() {
 
       <Route path="/sales" element={<ProtectedRoute role="SALES"><SalesLayout /></ProtectedRoute>}>
         <Route index element={<Leads />} />
+        <Route path="leads" element={<Leads />} />
+        <Route path="catalogue" element={<DealerCatalogue />} />
+        <Route path="wishes" element={<Wishes />} />
+      </Route>
+
+      <Route path="/franchise" element={<ProtectedRoute role="FRANCHISE"><SalesLayout /></ProtectedRoute>}>
+        <Route index element={<Franchise />} />
         <Route path="leads" element={<Leads />} />
         <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="wishes" element={<Wishes />} />

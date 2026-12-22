@@ -20,14 +20,14 @@ const date = (value) => new Date(value).toLocaleDateString('en-IN', { day: 'nume
 
 const commissionText = (amount, paid) => (amount ? `${money(amount)} · ${paid ? 'Paid' : 'Pending'}` : 'Not decided yet');
 
-function LeadCard({ lead, role, salesPeople, reload }) {
+function LeadCard({ lead, role, salesPeople, branches, reload }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     status: lead.status, note: '', dealValue: lead.dealValue ?? '',
     dealerCommission: lead.dealerCommission ?? '', salesCommission: lead.salesCommission ?? '',
   });
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const locked = role === 'SALES' && ['WON', 'LOST'].includes(lead.status);
+  const locked = role !== 'ADMIN' && ['WON', 'LOST'].includes(lead.status);
 
   const patch = async (body) => {
     try {
@@ -56,6 +56,7 @@ function LeadCard({ lead, role, salesPeople, reload }) {
       <p className="text-sm text-gray-700 mt-2">{lead.requirement}</p>
       <div className="text-xs text-gray-500 mt-2 space-y-0.5">
         <p>Added on {date(lead.createdAt)}</p>
+        {role === 'ADMIN' && <p>Branch: <b className="text-navy">{lead.branch || 'Not set'}</b></p>}
         {role !== 'DEALER' && <p>Dealer: <b className="text-navy">{lead.dealer?.name || 'No dealer (direct)'}</b></p>}
         {role !== 'SALES' && <p>Sales: <b className="text-navy">{lead.sales?.name || 'Not assigned yet'}</b></p>}
         {lead.dealValue > 0 && <p>Deal amount: <b className="text-navy">{money(lead.dealValue)}</b></p>}
@@ -64,10 +65,10 @@ function LeadCard({ lead, role, salesPeople, reload }) {
       {lead.status === 'WON' && (
         <div className="mt-3 bg-green-50 rounded-xl p-3 text-sm space-y-2">
           {[['DEALER', 'Dealer commission', 'dealerCommission'], ['SALES', 'Sales commission', 'salesCommission']]
-            .filter(([who]) => (role === 'ADMIN' && (who === 'SALES' || lead.dealerId)) || role === who)
+            .filter(([who]) => (role === 'ADMIN' && (who === 'SALES' || lead.dealerId)) || role === who || (role === 'FRANCHISE' && (who === 'SALES' || lead.dealerId)))
             .map(([who, label, field]) => (
               <div key={field} className="flex items-center justify-between gap-2">
-                <span className="text-gray-700">{role === 'ADMIN' ? label : 'Your commission'}: <b className="text-navy">{commissionText(lead[field], lead[`${field}Paid`])}</b></span>
+                <span className="text-gray-700">{['ADMIN', 'FRANCHISE'].includes(role) ? label : 'Your commission'}: <b className="text-navy">{commissionText(lead[field], lead[`${field}Paid`])}</b></span>
                 {role === 'ADMIN' && lead[field] > 0 && (
                   <button type="button" onClick={() => patch({ [`${field}Paid`]: !lead[`${field}Paid`] })} className="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-green-600 text-green-700 text-xs font-bold">
                     {lead[`${field}Paid`] ? 'Mark pending' : 'Mark paid'}
@@ -104,6 +105,14 @@ function LeadCard({ lead, role, salesPeople, reload }) {
 
       {open && (
         <div className="mt-3 border-t border-gray-100 pt-3 space-y-3">
+          {role === 'ADMIN' && !lead.order && (
+            <label className="block text-xs font-bold text-gray-500">Branch / Franchise
+              <select value={lead.branchId || ''} onChange={(e) => patch({ branchId: e.target.value })} className={`${input} mt-1`}>
+                <option value="">Not set</option>
+                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            </label>
+          )}
           {role === 'ADMIN' && (
             <label className="block text-xs font-bold text-gray-500">Sales Manager
               <select value={lead.salesId || ''} onChange={(e) => patch({ salesId: e.target.value })} className={`${input} mt-1`}>
@@ -150,6 +159,7 @@ export default function Leads() {
   const [leads, setLeads] = useState(null);
   const [failed, setFailed] = useState(false);
   const [salesPeople, setSalesPeople] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [params, setParams] = useSearchParams();
   const filter = params.get('status') || 'ALL';
   const [form, setForm] = useState(null);
@@ -164,7 +174,10 @@ export default function Leads() {
 
   useEffect(() => {
     reload();
-    if (role === 'ADMIN') api.get('/users?role=SALES').then(res => setSalesPeople(res.data.data.filter(u => u.isActive))).catch(console.error);
+    if (role === 'ADMIN') {
+      api.get('/users?role=SALES').then(res => setSalesPeople(res.data.data.filter(u => u.isActive))).catch(console.error);
+      api.get('/branches').then(res => setBranches(res.data.data)).catch(console.error);
+    }
   }, [role]);
 
   const add = async (e) => {
@@ -217,7 +230,7 @@ export default function Leads() {
 
       {shown.length === 0 && <p className="p-8 text-center text-gray-500 bg-white rounded-2xl border border-gray-100">No leads here yet.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 items-start">
-        {shown.map(lead => <LeadCard key={lead.id} lead={lead} role={role} salesPeople={salesPeople} reload={reload} />)}
+        {shown.map(lead => <LeadCard key={lead.id} lead={lead} role={role} salesPeople={salesPeople} branches={branches} reload={reload} />)}
       </div>
 
       {form && (
@@ -230,6 +243,12 @@ export default function Leads() {
             <input required placeholder="Customer name" value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} className={input} />
             <input required type="tel" placeholder="Customer mobile (10 digits)" value={form.customerPhone} onChange={(e) => setForm({ ...form, customerPhone: e.target.value })} className={input} />
             <input placeholder="City / area" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={input} />
+            {role === 'ADMIN' && (
+              <select value={form.branchId || ''} onChange={(e) => setForm({ ...form, branchId: e.target.value })} className={input}>
+                <option value="">Branch / Franchise (not set)</option>
+                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            )}
             <textarea required rows="3" placeholder="Requirement (e.g. 4 FRP doors, 2 windows)" value={form.requirement} onChange={(e) => setForm({ ...form, requirement: e.target.value })} className={input} />
             <button type="submit" className="w-full bg-brand text-white py-3 rounded-lg font-bold">Save Lead</button>
           </form>

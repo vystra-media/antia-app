@@ -45,6 +45,9 @@ export default function NotificationBell() {
        if(window.location.pathname.includes('/admin')) navigate('/admin/complaints');
        else navigate('/customer/complaints');
     } 
+    else if (notif.type === 'FRANCHISE') {
+       navigate('/franchise');
+    }
     else if (notif.type === 'LEAD') {
        navigate(`/${window.location.pathname.split('/')[1]}/leads`);
     }

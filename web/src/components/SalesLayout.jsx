@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 import { Outlet } from 'react-router-dom';
 import SalesSidebar from './SalesSidebar';
 import NotificationBell from './NotificationBell';
@@ -6,6 +7,7 @@ import { Menu } from 'lucide-react';
 
 export default function SalesLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const franchise = useContext(AuthContext).user?.role === 'FRANCHISE';
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -17,13 +19,13 @@ export default function SalesLayout() {
             <button onClick={() => setIsSidebarOpen(true)} className="md:hidden text-gray-700 hover:text-brand p-2">
               <Menu size={24} />
             </button>
-            <h2 className="text-lg md:text-2xl font-bold text-brand">Sales Dashboard</h2>
+            <h2 className="text-lg md:text-2xl font-bold text-brand">{franchise ? 'Franchise Dashboard' : 'Sales Dashboard'}</h2>
           </div>
 
           <div className="flex items-center gap-4">
             <NotificationBell />
             <div className="w-8 h-8 md:w-10 md:h-10 bg-brand rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base shadow-md">
-              S
+              {franchise ? 'F' : 'S'}
             </div>
           </div>
         </header>

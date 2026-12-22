@@ -1,5 +1,6 @@
 import prisma from '../utils/prisma.js';
 import { createNotification } from './notificationController.js';
+import { branchOfUser, franchiseIds, franchiseOwners, salesFor } from '../utils/branches.js';
 
 const STATUSES = ['NEW', 'CONTACTED', 'QUOTED', 'WON', 'LOST'];
 const CLOSED = ['WON', 'LOST'];
@@ -17,16 +18,21 @@ const present = (lead, role, names) => {
   return data;
 };
 
-// Admin: sab leads. Sales: apni aur bina sales wali. Dealer: sirf apni.
-const visibleTo = (user) => {
+// Admin: sab. Franchise: apni branch. Sales: apni + bina sales wali (apni side ki). Dealer: sirf apni.
+const visibleTo = async (user) => {
   if (user.role === 'DEALER') return { dealerId: user.id };
-  if (user.role === 'SALES') return { OR: [{ salesId: user.id }, { salesId: null }] };
-  return {};
+  if (user.role === 'ADMIN') return {};
+  const branch = await branchOfUser(user.id);
+  if (user.role === 'FRANCHISE') return { branchId: branch?.id || 'none' };
+  const unassigned = branch?.marginPercent != null
+    ? { salesId: null, branchId: branch.id }
+    : { salesId: null, OR: [{ branchId: null }, { branchId: { notIn: await franchiseIds() } }] };
+  return { OR: [{ salesId: user.id }, unassigned] };
 };
 
 export const getLeads = async (req, res) => {
   try {
-    const leads = await prisma.lead.findMany({ where: visibleTo(req.user), orderBy: { createdAt: 'desc' } });
+    const leads = await prisma.lead.findMany({ where: await visibleTo(req.user), orderBy: { createdAt: 'desc' } });
     const ids = [...new Set(leads.flatMap(l => [l.dealerId, l.salesId]).filter(Boolean))];
     const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true } });
     const names = Object.fromEntries(users.map(u => [u.id, u]));
@@ -38,7 +44,8 @@ export const getLeads = async (req, res) => {
       }
     });
     const byId = Object.fromEntries(orders.map(o => [o.id, o]));
-    res.status(200).json({ success: true, data: leads.map(l => ({ ...present(l, req.user.role, names), order: byId[l.orderId] || null })) });
+    const branchNames = Object.fromEntries((await prisma.branch.findMany({ select: { id: true, name: true } })).map(b => [b.id, b.name]));
+    res.status(200).json({ success: true, data: leads.map(l => ({ ...present(l, req.user.role, names), order: byId[l.orderId] || null, branch: branchNames[l.branchId] || null })) });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
@@ -55,15 +62,18 @@ export const createLead = async (req, res) => {
     if (open) return res.status(409).json({ message: 'This customer is already registered as an open lead' });
 
     const { role, id } = req.user;
+    let branchId = (await branchOfUser(id))?.id || null;
+    if (role === 'ADMIN') branchId = req.body.branchId || null;
+    if (role === 'FRANCHISE' && !branchId) return res.status(400).json({ message: 'Your account has no franchise. Contact Admin.' });
     let salesId = role === 'SALES' ? id : null;
     if (!salesId) {
-      const sales = await usersByRole('SALES');
+      const sales = await salesFor(branchId);
       if (sales.length === 1) salesId = sales[0].id; // ek hi sales manager ho to apne aap assign
     }
     const me = await prisma.user.findUnique({ where: { id }, select: { name: true } });
     const lead = await prisma.lead.create({
       data: {
-        customerName, customerPhone, requirement, salesId,
+        customerName, customerPhone, requirement, salesId, branchId,
         city: String(req.body.city || '').trim() || null,
         dealerId: role === 'DEALER' ? id : null,
         history: [{ at: new Date().toISOString(), by: me?.name, text: 'Lead added' }]
@@ -71,8 +81,8 @@ export const createLead = async (req, res) => {
     });
 
     const admins = await usersByRole('ADMIN');
-    const salesToTell = salesId ? [{ id: salesId }] : await usersByRole('SALES');
-    await notify([...admins, ...salesToTell].map(u => u.id).filter(userId => userId !== id), 'New Lead', `${customerName}: ${requirement.slice(0, 80)}`, lead.id);
+    const salesToTell = salesId ? [{ id: salesId }] : await salesFor(branchId);
+    await notify([...admins, ...salesToTell, ...(await franchiseOwners(branchId))].map(u => u.id).filter(userId => userId !== id), 'New Lead', `${customerName}: ${requirement.slice(0, 80)}`, lead.id);
     res.status(201).json({ success: true, data: { id: lead.id } });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
@@ -80,9 +90,9 @@ export const createLead = async (req, res) => {
 export const updateLead = async (req, res) => {
   try {
     const { role, id } = req.user;
-    const lead = await prisma.lead.findFirst({ where: { id: req.params.id, ...visibleTo(req.user) } });
+    const lead = await prisma.lead.findFirst({ where: { id: req.params.id, ...(await visibleTo(req.user)) } });
     if (!lead) return res.status(404).json({ message: 'Lead not found' });
-    if (role === 'SALES' && CLOSED.includes(lead.status)) return res.status(400).json({ message: 'This deal is closed. Ask Admin to reopen it.' });
+    if (role !== 'ADMIN' && CLOSED.includes(lead.status)) return res.status(400).json({ message: 'This deal is closed. Ask Admin to reopen it.' });
 
     const data = {};
     const log = [];
@@ -109,9 +119,17 @@ export const updateLead = async (req, res) => {
 
     let commissionChanged = false;
     if (role === 'ADMIN') {
+      if (req.body.branchId !== undefined && (req.body.branchId || null) !== lead.branchId) {
+        if (lead.orderId) return res.status(400).json({ message: 'Order is already created, branch cannot be changed' });
+        if (req.body.branchId && !(await prisma.branch.findUnique({ where: { id: req.body.branchId } }))) return res.status(400).json({ message: 'Branch not found' });
+        data.branchId = req.body.branchId || null;
+        // Doosri side ka sales manager hata do
+        if (lead.salesId && !(await salesFor(data.branchId)).some(u => u.id === lead.salesId)) data.salesId = null;
+      }
       if (req.body.salesId !== undefined) {
-        if (req.body.salesId && !(await prisma.user.findFirst({ where: { id: req.body.salesId, role: 'SALES' } }))) {
-          return res.status(400).json({ message: 'Sales manager not found' });
+        const branchId = data.branchId !== undefined ? data.branchId : lead.branchId;
+        if (req.body.salesId && !(await salesFor(branchId)).some(u => u.id === req.body.salesId)) {
+          return res.status(400).json({ message: 'This sales manager does not belong to this branch' });
         }
         data.salesId = req.body.salesId || null;
       }
@@ -138,7 +156,7 @@ export const updateLead = async (req, res) => {
 
     if (data.status) {
       const admins = await usersByRole('ADMIN');
-      await notify([lead.dealerId, updated.salesId, ...admins.map(u => u.id)].filter(x => x !== id), `Lead ${data.status}`, `${lead.customerName} is now ${data.status}`, lead.id);
+      await notify([lead.dealerId, updated.salesId, ...admins.map(u => u.id), ...(await franchiseOwners(updated.branchId)).map(u => u.id)].filter(x => x !== id), `Lead ${data.status}`, `${lead.customerName} is now ${data.status}`, lead.id);
     }
     if (commissionChanged) {
       await notify([updated.dealerCommission ? lead.dealerId : null, updated.salesCommission ? updated.salesId : null], 'Commission Updated', `Commission updated for ${lead.customerName}`, lead.id);

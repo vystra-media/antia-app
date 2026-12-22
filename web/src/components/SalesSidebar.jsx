@@ -1,17 +1,20 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Briefcase, Package, Gift, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Package, Gift, LogOut, X } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
 
 export default function SalesSidebar({ isOpen, setIsOpen }) {
-  const { logout } = useContext(AuthContext);
+  const { logout, user } = useContext(AuthContext);
+  const franchise = user?.role === 'FRANCHISE';
+  const base = franchise ? '/franchise' : '/sales';
   const location = useLocation();
 
   const menuItems = [
-    { name: 'Catalogue', path: '/sales/catalogue', icon: Package },
-    { name: 'Leads', path: '/sales/leads', icon: Briefcase },
-    { name: 'Wishes', path: '/sales/wishes', icon: Gift },
+    ...(franchise ? [{ name: 'Dashboard', path: base, icon: LayoutDashboard }] : []),
+    { name: 'Catalogue', path: `${base}/catalogue`, icon: Package },
+    { name: 'Leads', path: `${base}/leads`, icon: Briefcase },
+    { name: 'Wishes', path: `${base}/wishes`, icon: Gift },
   ];
 
   return (
@@ -28,7 +31,7 @@ export default function SalesSidebar({ isOpen, setIsOpen }) {
             </div>
             <div className="ml-3">
               <h2 className="font-bold text-navy text-sm">Antia</h2>
-              <p className="text-[9px] text-gray-500 uppercase tracking-widest">Sales</p>
+              <p className="text-[9px] text-gray-500 uppercase tracking-widest">{franchise ? 'Franchise' : 'Sales'}</p>
             </div>
           </div>
           <button onClick={() => setIsOpen(false)} className="md:hidden text-gray-500 hover:text-red-500">
