@@ -32,7 +32,7 @@ export const createProduct = async (req, res) => {
 export const getProducts = async (req, res) => {
   try {
     const { categoryId } = req.query;
-    const filter = categoryId ? { categoryId } : {};
+    const filter = { isActive: true, ...(categoryId ? { categoryId } : {}) };
     const products = await prisma.product.findMany({
       where: filter, include: { category: true }
     });
@@ -40,12 +40,21 @@ export const getProducts = async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
-// SIMPLE DELETE (Cascade handle karega)
+// Order/enquiry/offer mein use hua product sirf chhupate hain, taaki purana record na mite
 export const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    await prisma.product.delete({ where: { id: id } });
-    res.status(200).json({ success: true, message: 'Product deleted successfully' });
+    const used = await Promise.all([
+      prisma.orderItem.count({ where: { productId: id } }),
+      prisma.enquiry.count({ where: { productId: id } }),
+      prisma.offer.count({ where: { productId: id } }),
+    ]);
+    if (used.some(n => n > 0)) {
+      await prisma.product.update({ where: { id }, data: { isActive: false } });
+    } else {
+      await prisma.product.delete({ where: { id } });
+    }
+    res.status(200).json({ success: true, message: 'Product removed from catalogue' });
   } catch (error) {
     console.error("DELETE PRODUCT ERROR:", error);
     res.status(500).json({ message: error.message });

@@ -23,12 +23,21 @@ const storage = new CloudinaryStorage({
 
 const upload = multer({ storage: storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
+// Upload fail ho to asli wajah frontend ko bhejo
+const uploadImage = (req, res, next) => upload.single('image')(req, res, (error) => {
+  if (error) {
+    console.error('IMAGE UPLOAD ERROR:', error);
+    return res.status(400).json({ message: `Image upload failed: ${error.message}` });
+  }
+  next();
+});
+
 router.route('/categories').get(getCategories).post(protect, authorize('ADMIN'), createCategory);
 
-router.route('/products').get(getProducts).post(protect, authorize('ADMIN'), upload.single('image'), createProduct);
+router.route('/products').get(getProducts).post(protect, authorize('ADMIN'), uploadImage, createProduct);
 
 router.route('/products/:id')
-  .put(protect, authorize('ADMIN'), upload.single('image'), updateProduct)
+  .put(protect, authorize('ADMIN'), uploadImage, updateProduct)
   .delete(protect, authorize('ADMIN'), deleteProduct);
 
 export default router;
