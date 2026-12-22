@@ -25,11 +25,13 @@ const upload = multer({ storage: storage });
 
 router.route('/').post(authorize('ADMIN'), createOrder).get(authorize('ADMIN'), getOrders);
 
+// '/my-orders' hamesha '/:id' se pehle rehna chahiye
+router.get('/my-orders', authorize('CUSTOMER', 'DEALER', 'INSTALLER'), getMyOrders);
+
 router.route('/:id')
   .get(authorize('ADMIN'), getOrderById)
   .delete(authorize('ADMIN'), deleteOrder);
 
-router.get('/my-orders', authorize('CUSTOMER', 'DEALER', 'INSTALLER'), getMyOrders);
 router.use('/:id/feedback', orderFeedbackRouter);
 router.patch('/:id/status', authorize('ADMIN', 'VENDOR', 'INSTALLER'), updateOrderStatus);
 router.patch('/:id/assign', authorize('ADMIN'), assignInstaller);
