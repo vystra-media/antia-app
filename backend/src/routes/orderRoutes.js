@@ -29,7 +29,7 @@ router.route('/:id')
   .get(authorize('ADMIN'), getOrderById)
   .delete(authorize('ADMIN'), deleteOrder);
 
-router.get('/my-orders', authorize('CUSTOMER', 'VENDOR', 'INSTALLER'), getMyOrders);
+router.get('/my-orders', authorize('CUSTOMER', 'DEALER', 'INSTALLER'), getMyOrders);
 router.use('/:id/feedback', orderFeedbackRouter);
 router.patch('/:id/status', authorize('ADMIN', 'VENDOR', 'INSTALLER'), updateOrderStatus);
 router.patch('/:id/assign', authorize('ADMIN'), assignInstaller);

@@ -16,6 +16,11 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'Please add all fields' });
     }
 
+    // Public register se sirf CUSTOMER ya DEALER ban sakta hai
+    if (role && !['CUSTOMER', 'DEALER'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
+
     const userExists = await prisma.user.findUnique({ where: { phone } });
     if (userExists) {
       return res.status(400).json({ message: 'User already exists' });
