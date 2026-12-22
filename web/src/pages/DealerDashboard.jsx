@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { CheckCircle } from 'lucide-react';
 
 export default function DealerDashboard() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const navigate = useNavigate();
 
   const fetchJobs = async () => {
     try {
@@ -27,7 +29,7 @@ export default function DealerDashboard() {
       ) : (
         <div className="grid gap-4 md:gap-6">
           {jobs.map((job) => (
-            <div key={job.id} className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition">
+            <div key={job.id} onClick={() => navigate(`/dealer/orders/${job.id}`)} className="cursor-pointer bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition">
               <div className="w-full md:w-auto">
                 <Link to={`/dealer/orders/${job.id}`} className="font-bold text-navy text-lg hover:text-brand hover:underline transition block mb-1">
                   {job.orderNo}

@@ -51,7 +51,7 @@ export default function AdminDealers() {
               <p className="text-sm text-gray-600">PAN: {dealer.dealerProfile?.panNumber || 'N/A'}</p>
             </div>
             
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button onClick={() => setSelectedDealer(dealer)} className="text-brand bg-brandLight px-3 py-2 rounded-lg flex items-center gap-1 text-sm">
                 <Eye size={16} /> View KYC
               </button>

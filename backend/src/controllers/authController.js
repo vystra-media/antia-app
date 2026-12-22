@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '../utils/prisma.js';
+import { createNotification } from './notificationController.js';
 
 const generateToken = (id, role) => {
   return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '30d' });
@@ -61,6 +62,13 @@ export const registerUser = async (req, res) => {
         ...(dealerProfileData ? { dealerProfile: dealerProfileData } : {})
       },
     });
+
+    if (user.role === 'DEALER') {
+      const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
+      for (const admin of admins) {
+        await createNotification(admin.id, 'New Dealer Registration', `${user.name} is waiting for KYC approval`, 'DEALER_KYC', { userId: user.id });
+      }
+    }
 
     res.status(201).json({
       success: true,

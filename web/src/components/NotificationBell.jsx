@@ -45,6 +45,13 @@ export default function NotificationBell() {
        if(window.location.pathname.includes('/admin')) navigate('/admin/complaints');
        else navigate('/customer/complaints');
     } 
+    else if (notif.type === 'JOB_ASSIGNED') {
+       if(window.location.pathname.startsWith('/dealer')) navigate(notif.data?.orderId ? `/dealer/orders/${notif.data.orderId}` : '/dealer');
+       else navigate('/installer');
+    }
+    else if (notif.type === 'DEALER_KYC') {
+       navigate('/admin/dealers');
+    }
     else if (notif.type === 'ORDER_STATUS') {
        if(window.location.pathname.includes('/admin')) navigate('/admin/orders');
        else navigate(notif.data?.orderId ? `/customer/orders/${notif.data.orderId}` : '/customer/orders');
@@ -55,7 +62,7 @@ export default function NotificationBell() {
     // YEH NAYA HAI: Offer/Wish notification par click karne se
     else if (notif.type === 'OFFER') {
        if(window.location.pathname.includes('/admin')) navigate('/admin/offers');
-       else if(window.location.pathname.includes('/vendor')) navigate('/vendor/offers');
+       else if(window.location.pathname.startsWith('/dealer')) navigate('/dealer/offers');
        else navigate('/customer/offers');
     }
   };

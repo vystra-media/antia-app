@@ -25,6 +25,7 @@ export default function DealerRegister() {
     fd.append('upload_preset', uploadPreset);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: fd });
     const data = await res.json();
+    if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
     return data.secure_url;
   };
 
@@ -34,9 +35,9 @@ export default function DealerRegister() {
     setLoading(true);
     try {
       const url = await uploadToCloudinary(file);
-      setFormData({ ...formData, [field]: url });
+      setFormData(prev => ({ ...prev, [field]: url }));
     } catch (err) {
-      alert('File upload failed');
+      alert(`File upload failed: ${err.message}`);
     } finally { setLoading(false); }
   };
 
@@ -69,7 +70,7 @@ export default function DealerRegister() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Basic Details */}
           <h3 className="text-sm font-bold text-navy border-b pb-1">Basic Details</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" name="name" value={formData.name} onChange={handleChange} required placeholder="Full Name" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="phone" value={formData.phone} onChange={handleChange} required placeholder="Phone Number" className="p-2.5 border rounded-lg text-sm" />
             <input type="password" name="password" value={formData.password} onChange={handleChange} required placeholder="Password" className="p-2.5 border rounded-lg text-sm" />
@@ -78,7 +79,7 @@ export default function DealerRegister() {
 
           {/* Business Details */}
           <h3 className="text-sm font-bold text-navy border-b pb-1 pt-2">Business Details</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" name="businessName" value={formData.businessName} onChange={handleChange} required placeholder="Business Name" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="ownerName" value={formData.ownerName} onChange={handleChange} placeholder="Owner Name" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="specialization" value={formData.specialization} onChange={handleChange} placeholder="Specialization (FRP, Steel...)" className="p-2.5 border rounded-lg text-sm" />
@@ -87,13 +88,13 @@ export default function DealerRegister() {
 
           {/* KYC Details */}
           <h3 className="text-sm font-bold text-navy border-b pb-1 pt-2">KYC Documents (Required)</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" name="aadhaarNumber" value={formData.aadhaarNumber} onChange={handleChange} required placeholder="Aadhaar Number" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="panNumber" value={formData.panNumber} onChange={handleChange} required placeholder="PAN Number" className="p-2.5 border rounded-lg text-sm" />
             <input type="text" name="gstNumber" value={formData.gstNumber} onChange={handleChange} placeholder="GST Number (Optional)" className="p-2.5 border rounded-lg text-sm" />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-bold">Aadhaar Front</label>
               <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'aadhaarFrontUrl')} className="w-full p-1.5 border rounded-lg text-xs" />
