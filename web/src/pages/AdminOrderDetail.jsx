@@ -88,8 +88,8 @@ export default function AdminOrderDetail() {
 
         <div className="mt-16 grid grid-cols-2 gap-4">
           <div className="bg-blue-50 p-4 rounded-xl">
-            <p className="text-xs text-gray-500 uppercase font-bold mb-1">Vendor</p>
-            <p className="font-semibold text-navy">{order.vendor?.name || 'N/A'}</p>
+            <p className="text-xs text-gray-500 uppercase font-bold mb-1">Dealer</p>
+            <p className="font-semibold text-navy">{order.dealer?.name || 'N/A'}</p>
           </div>
           <div className="bg-green-50 p-4 rounded-xl">
             <p className="text-xs text-gray-500 uppercase font-bold mb-1">Installer</p>

@@ -5,26 +5,26 @@ import api from '../api';
 export default function AdminCreateOrder() {
   const navigate = useNavigate();
   const [customers, setCustomers] = useState([]);
-  const [vendors, setVendors] = useState([]);
+  const [dealers, setDealers] = useState([]);
   const [installers, setInstallers] = useState([]);
   const [products, setProducts] = useState([]);
   
   const [formData, setFormData] = useState({
-    customerId: '', vendorId: '', installerId: '', 
+    customerId: '', dealerId: '', installerId: '', 
     productId: '', quantity: 1, rate: 0
   });
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [custRes, vendRes, instRes, prodRes] = await Promise.all([
+        const [custRes, dealerRes, instRes, prodRes] = await Promise.all([
           api.get('/users?role=CUSTOMER'),
-          api.get('/users?role=VENDOR'),
+          api.get('/users?role=DEALER'),
           api.get('/users?role=INSTALLER'),
           api.get('/catalogue/products')
         ]);
         setCustomers(custRes.data.data);
-        setVendors(vendRes.data.data);
+        setDealers(dealerRes.data.data.filter(d => d.dealerProfile?.kycStatus !== 'PENDING' && d.dealerProfile?.kycStatus !== 'REJECTED'));
         setInstallers(instRes.data.data);
         setProducts(prodRes.data.data);
       } catch (error) {
@@ -39,7 +39,7 @@ export default function AdminCreateOrder() {
     try {
       const orderData = {
         customerId: formData.customerId,
-        vendorId: formData.vendorId,
+        dealerId: formData.dealerId || null,
         installerId: formData.installerId || null, 
         totalAmount: formData.quantity * formData.rate,
         items: [{
@@ -72,10 +72,10 @@ export default function AdminCreateOrder() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">Vendor</label>
-              <select required value={formData.vendorId} onChange={(e) => setFormData({...formData, vendorId: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
-                <option value="">Select Vendor</option>
-                {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+              <label className="block text-sm font-bold text-gray-700 mb-1">Dealer (Optional)</label>
+              <select value={formData.dealerId} onChange={(e) => setFormData({...formData, dealerId: e.target.value})} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
+                <option value="">Select Dealer</option>
+                {dealers.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
             <div>
