@@ -46,7 +46,7 @@ export default function NotificationBell() {
     } 
     else if (notif.type === 'ORDER_STATUS') {
        if(window.location.pathname.includes('/admin')) navigate('/admin/orders');
-       else navigate('/customer/orders');
+       else navigate(notif.data?.orderId ? `/customer/orders/${notif.data.orderId}` : '/customer/orders');
     } 
     // YEH NAYA HAI: Offer/Wish notification par click karne se
     else if (notif.type === 'OFFER') {

@@ -1,13 +1,10 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
 import api from '../api';
-import { LogOut, CheckCircle, Clock, Package, Truck } from 'lucide-react';
-import NotificationBell from '../components/NotificationBell';
+import { CheckCircle, Clock, Package, Truck } from 'lucide-react';
 
 export default function CustomerOrderDetail() {
   const { id } = useParams();
-  const { user, logout } = useContext(AuthContext);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -37,28 +34,8 @@ export default function CustomerOrderDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-10">
-      <nav className="bg-navy text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-50">
-        <h1 className="text-xl font-bold">Antia Interiors</h1>
-        <div className="flex items-center gap-6">
-          <Link to="/customer" className="hover:text-brandBlue transition">Home</Link>
-          <Link to="/customer/orders" className="text-brandBlue font-semibold border-b-2 border-brandBlue">My Orders</Link>
-          <Link to="/customer/complaints" className="hover:text-brandBlue transition">Complaints</Link>
-          
-          <div className="text-navy bg-white rounded-full p-1">
-             <NotificationBell />
-          </div>
-
-          <div className="flex items-center gap-3 border-l border-gray-600 pl-4">
-            <span className="text-sm">Hi, {user?.name}</span>
-            <button onClick={logout} className="text-red-300 hover:text-red-100">
-              <LogOut size={18} />
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      <div className="max-w-4xl mx-auto p-8">
+    <div>
+      <div className="max-w-4xl mx-auto">
         <Link to="/customer/orders" className="text-brandBlue font-semibold mb-6 inline-block hover:underline">&larr; Back to Orders</Link>
         
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">

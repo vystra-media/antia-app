@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { Package, Clock, CheckCircle, Truck, Star } from 'lucide-react';
 import CustomerFeedback from './CustomerFeedback';
@@ -8,6 +8,8 @@ export default function CustomerOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const navigate = useNavigate();
 
   const fetchMyOrders = async () => {
     try {
@@ -45,14 +47,14 @@ export default function CustomerOrders() {
       ) : (
         <div className="grid gap-4 md:gap-6">
           {orders.map((order) => (
-            <div key={order.id} className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition">
+            <div key={order.id} onClick={() => navigate(`/customer/orders/${order.id}`)} className="cursor-pointer bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition">
               
               <div className="flex items-center gap-3 md:gap-4 w-full md:w-auto">
                 <div className="p-2 md:p-3 bg-gray-50 rounded-full">
                   {getStatusIcon(order.status)}
                 </div>
                 <div>
-                  <Link to={`/customer/orders/${order.id}`} className="font-bold text-navy text-base md:text-lg hover:text-brand hover:underline transition">
+                  <Link to={`/customer/orders/${order.id}`} onClick={(e) => e.stopPropagation()} className="font-bold text-navy text-base md:text-lg hover:text-brand hover:underline transition">
                     {order.orderNo}
                   </Link>
                   <p className="text-xs md:text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</p>
@@ -69,7 +71,7 @@ export default function CustomerOrders() {
                 
                 {order.status === 'INSTALLATION' && (
                   <button 
-                    onClick={() => setSelectedOrder(order.id)} 
+                    onClick={(e) => { e.stopPropagation(); setSelectedOrder(order.id); }} 
                     className="mt-0 md:mt-3 text-brand font-semibold flex items-center gap-1 hover:underline text-xs md:text-sm bg-brandLight px-3 py-1.5 rounded-lg"
                   >
                     <Star size={14} /> Give Feedback
