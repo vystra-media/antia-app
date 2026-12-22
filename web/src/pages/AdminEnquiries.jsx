@@ -49,6 +49,7 @@ export default function AdminEnquiries() {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-navy">Customer Enquiries</h2>
       <div className="grid gap-4">
+        {enquiries.length === 0 && <p className="p-8 text-center text-gray-500 bg-white rounded-2xl border border-gray-100">No enquiries yet.</p>}
         {enquiries.map((enq) => {
           const latestMessage = enq.messages?.length > 0 ? enq.messages[enq.messages.length - 1].message : 'No messages';
           
@@ -56,17 +57,17 @@ export default function AdminEnquiries() {
             <div 
               key={enq.id} 
               onClick={() => openChat(enq.id)}
-              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brand transition cursor-pointer flex justify-between items-center"
+              className="bg-white p-4 md:p-6 gap-3 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brand transition cursor-pointer flex justify-between items-center"
             >
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-1">
-                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">{enq.product?.name}</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">{enq.product?.name || 'General'}</span>
                   <span className="text-xs text-gray-500">{enq.customer?.name} ({enq.customer?.phone})</span>
                 </div>
                 <p className="text-gray-800 font-medium truncate">{latestMessage}</p>
               </div>
               
-              <div className="flex gap-2 items-center">
+              <div className="flex flex-col sm:flex-row gap-2 items-center shrink-0">
                 <div className="p-3 text-brand bg-blue-50 rounded-lg">
                   <MessageSquare size={20} />
                 </div>

@@ -129,8 +129,8 @@ export default function AdminPayments() {
                 filteredPayments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-gray-50 transition">
                     <td className="p-4 text-gray-600 text-sm">
-                      <div className="font-medium text-navy">{new Date(payment.receivedOn).toLocaleDateString()}</div>
-                      <div className="text-xs">{new Date(payment.receivedOn).toLocaleTimeString()}</div>
+                      <div className="font-medium text-navy">{new Date(payment.receivedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                      <div className="text-xs">{new Date(payment.receivedOn).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</div>
                     </td>
                     <td className="p-4 font-medium text-brand">{payment.order?.orderNo}</td>
                     <td className="p-4 text-gray-800">{payment.order?.customer?.name}</td>

@@ -62,7 +62,7 @@ export default function CustomerDashboard() {
                   </div>
                   <div>
                     <h3 className="font-bold text-navy text-lg">{order.orderNo}</h3>
-                    <p className="text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</p>
+                    <p className="text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                 </div>
                 

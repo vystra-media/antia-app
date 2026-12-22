@@ -102,7 +102,7 @@ export default function Franchise() {
       </div>
 
       {isAdmin && (
-        <div className="flex flex-wrap gap-2">
+        <div className="chips flex flex-wrap gap-2">
           {branches.map(b => (
             <button key={b.id} onClick={() => setSelected(b.id)} className={`px-3 py-1.5 rounded-full text-sm font-semibold ${current?.id === b.id ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-600'}`}>
               {b.name}{b.marginPercent != null ? ` (Franchise ${b.marginPercent}%)` : ''}

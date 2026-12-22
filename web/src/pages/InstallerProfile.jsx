@@ -15,7 +15,7 @@ export default function InstallerProfile() {
             {user?.name?.charAt(0) || 'I'}
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-navy">{user?.name}</h3>
+            <h3 className="text-lg md:text-2xl font-bold text-navy break-words">{user?.name}</h3>
             <p className="text-brand font-semibold flex items-center gap-1 mt-1">
               <CheckCircle size={16} /> Installer
             </p>

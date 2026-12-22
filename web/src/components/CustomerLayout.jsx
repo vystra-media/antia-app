@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
 import { Outlet } from 'react-router-dom';
 import CustomerSidebar from './CustomerSidebar';
+import MobileNav from './MobileNav';
 import NotificationBell from './NotificationBell';
 import { AuthContext } from '../context/AuthContext';
 import { Menu } from 'lucide-react';
@@ -13,7 +14,7 @@ export default function CustomerLayout() {
     <div className="min-h-screen bg-gray-50 flex">
       <CustomerSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       
-      <div className="flex-1 flex flex-col min-h-screen w-full md:ml-64 transition-all duration-300">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen w-full md:ml-64 transition-all duration-300">
         <header className="h-16 md:h-20 bg-white shadow-sm flex items-center justify-between px-4 md:px-8 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button onClick={() => setIsSidebarOpen(true)} className="md:hidden text-gray-700 hover:text-brand p-2">
@@ -35,6 +36,7 @@ export default function CustomerLayout() {
         <main className="p-4 md:p-8 flex-1">
           <Outlet />
         </main>
+        <MobileNav onMenu={() => setIsSidebarOpen(true)} />
       </div>
     </div>
   );

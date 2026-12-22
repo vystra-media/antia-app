@@ -58,7 +58,7 @@ export default function CustomerOrders() {
                   <Link to={`/customer/orders/${order.id}`} onClick={(e) => e.stopPropagation()} className="font-bold text-navy text-base md:text-lg hover:text-brand hover:underline transition">
                     {order.orderNo}
                   </Link>
-                  <p className="text-xs md:text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</p>
+                  <p className="text-xs md:text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
               </div>
               

@@ -49,7 +49,7 @@ export default function InstallerNotifications() {
                 <div className="flex-1">
                   <p className="font-semibold text-navy">{notif.title}</p>
                   <p className="text-sm text-gray-600 mt-1">{notif.body}</p>
-                  <p className="text-xs text-gray-400 mt-2">{new Date(notif.createdAt).toLocaleString()}</p>
+                  <p className="text-xs text-gray-400 mt-2">{new Date(notif.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
                 </div>
                 {!notif.isRead && (
                   <button onClick={() => markAsRead(notif.id)} className="text-brand hover:text-brandDark self-start" title="Mark as read">

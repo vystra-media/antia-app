@@ -13,9 +13,9 @@ export default function PaymentSummary({ order, children }) {
       </div>
       <div className="grid grid-cols-3 gap-2">
         {boxes.map(([label, value, colour]) => (
-          <div key={label} className="bg-gray-50 rounded-xl p-3 text-center">
+          <div key={label} className="min-w-0 bg-gray-50 rounded-xl px-1 py-3 text-center">
             <p className="text-xs text-gray-500">{label}</p>
-            <p className={`font-bold text-sm md:text-lg ${colour}`}>{money(value)}</p>
+            <p className={`font-bold whitespace-nowrap text-[13px] md:text-lg ${colour}`}>{money(value)}</p>
           </div>
         ))}
       </div>

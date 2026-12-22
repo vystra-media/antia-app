@@ -220,7 +220,7 @@ export default function Leads() {
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="chips flex flex-wrap gap-2">
         {[['ALL', 'All'], ...Object.entries(STATUS).map(([k, [label]]) => [k, label])].map(([value, label]) => (
           <button key={value} onClick={() => setParams(value === 'ALL' ? {} : { status: value })} className={`px-3 py-1.5 rounded-full text-sm font-semibold ${filter === value ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-600'}`}>
             {label} ({value === 'ALL' ? leads.length : leads.filter(l => l.status === value).length})

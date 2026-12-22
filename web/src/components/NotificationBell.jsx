@@ -101,7 +101,7 @@ export default function NotificationBell() {
                     <div>
                       <p className="font-semibold text-navy text-sm">{notif.title}</p>
                       <p className="text-gray-600 text-xs mt-1">{notif.body}</p>
-                      <p className="text-gray-400 text-[10px] mt-2">{new Date(notif.createdAt).toLocaleString()}</p>
+                      <p className="text-gray-400 text-[10px] mt-2">{new Date(notif.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>
                     </div>
                     {!notif.isRead && <span className="w-2 h-2 bg-brand rounded-full mt-1"></span>}
                   </div>

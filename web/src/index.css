@@ -28,3 +28,16 @@ button[data-busy]::after { content: ""; display: inline-block; flex: none; width
 .loading-bar { position: fixed; top: 0; left: 0; height: 3px; width: 40%; z-index: 100; background: #910008; animation: loading 1s ease-in-out infinite; }
 @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 button[data-busy]:has(.animate-spin)::after { display: none; }
+
+/* Phone ke liye */
+main .grid > * { min-width: 0; }
+@media (max-width: 767px) {
+  /* 16px se chhota ho to iPhone input par zoom kar deta hai */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; }
+  /* Filter chips ek line mein, side mein swipe */
+  .chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: 2px 1rem; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips > * { flex: none; }
+  header h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1rem !important; }
+}

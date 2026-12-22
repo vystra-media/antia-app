@@ -143,7 +143,35 @@ export default function AdminOrders() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="md:hidden grid gap-3">
+        {filteredOrders.length === 0 && <p className="p-8 text-center text-gray-500 bg-white rounded-2xl border border-gray-100">No orders found for this filter.</p>}
+        {filteredOrders.map((order) => (
+          <div key={order.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-3">
+            <Link to={`/admin/orders/${order.id}`} className="flex justify-between items-start gap-3">
+              <div className="min-w-0">
+                <p className="font-bold text-navy">{order.orderNo}</p>
+                <p className="text-sm text-gray-600 truncate">{order.customer?.name} · {order.customer?.phone}</p>
+              </div>
+              <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${getStatusColor(order.status)}`}>{order.status.replace('_', ' ')}</span>
+            </Link>
+            <div className="flex justify-between items-end gap-3">
+              <p className="text-lg font-bold text-navy">{money(order.totalAmount)}</p>
+              <p className={`text-xs font-bold ${order.totalAmount > paidTotal(order) ? 'text-brand' : 'text-green-700'}`}>
+                {order.totalAmount > paidTotal(order) ? `Balance ${money(order.totalAmount - paidTotal(order))}` : 'Fully paid'}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <select aria-label="Change stage" value={order.status} disabled={updatingOrder === order.id} onChange={(e) => handleStatusChange(order.id, e.target.value)} className="flex-1 min-w-0 h-11 px-2 border border-gray-200 rounded-lg bg-white">
+                {filterOptions.filter(o => o.value !== 'ALL' && (o.value !== 'CANCELLED' || order.status === 'CANCELLED')).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <button aria-label="Add payment" onClick={() => { setSelectedOrder(order); setShowPaymentModal(true); }} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-brandLight text-brand"><IndianRupee size={18} /></button>
+              <button aria-label="Delete order" onClick={() => handleDeleteOrder(order.id, order.orderNo)} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-red-50 text-red-500"><Trash2 size={18} /></button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-max">
             <thead>
