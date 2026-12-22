@@ -103,7 +103,7 @@ export default function AdminCreateOrder() {
               <div>
                 <label className={label}>New customer login password</label>
                 <PasswordInput required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className={box} />
-                <p className="text-xs text-gray-500 mt-1">{lead.customerName} ka account {lead.customerPhone} se ban jayega.</p>
+                <p className="text-xs text-gray-500 mt-1">An account will be created for {lead.customerName} with mobile {lead.customerPhone}.</p>
               </div>
             ) : (
               <div>
@@ -170,7 +170,7 @@ export default function AdminCreateOrder() {
             <span className="font-bold text-navy">Total Amount:</span>
             <span className="text-2xl font-bold text-brand">₹ {total.toLocaleString('en-IN')}</span>
           </div>
-          {lead && total !== Number(lead.dealValue) && <p className="text-sm font-semibold text-yellow-700">Total, deal amount ₹ {Number(lead.dealValue).toLocaleString('en-IN')} se alag hai. Rate check kar lo.</p>}
+          {lead && total !== Number(lead.dealValue) && <p className="text-sm font-semibold text-yellow-700">The total and the deal amount ₹ {Number(lead.dealValue).toLocaleString('en-IN')} does not match. Please check the rates.</p>}
 
           <button type="submit" disabled={saving} className="w-full bg-brand text-white py-3 rounded-xl font-bold hover:bg-brandDark transition shadow-md shadow-brand/20 disabled:opacity-60">
             {saving ? 'Creating...' : 'Create Order'}

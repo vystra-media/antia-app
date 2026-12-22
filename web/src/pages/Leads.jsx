@@ -93,7 +93,7 @@ function LeadCard({ lead, role, salesPeople, branches, reload }) {
         </div>
       )}
       {role === 'ADMIN' && lead.status === 'WON' && !lead.order && (
-        <Link to={`/admin/create-order?lead=${lead.id}`} className="block text-center mt-3 bg-brand text-white py-2.5 rounded-lg font-bold text-sm">Order banao</Link>
+        <Link to={`/admin/create-order?lead=${lead.id}`} className="block text-center mt-3 bg-brand text-white py-2.5 rounded-lg font-bold text-sm">Create Order</Link>
       )}
 
       <div className="flex gap-2 mt-3">

@@ -29,13 +29,13 @@ function OrderRow({ order, isAdmin, isFranchise, onPayout }) {
         </div>
         {isAdmin && <Link to={`/admin/orders/${order.id}`} className="shrink-0 text-brand font-bold">Open</Link>}
       </div>
-      <p className="text-gray-700">Order amount: <b>{rs(order.total)}</b> · Customer se aaya: <b>{rs(order.received)}</b></p>
+      <p className="text-gray-700">Order amount: <b>{rs(order.total)}</b> · Received from customer: <b>{rs(order.received)}</b></p>
       {isFranchise && order.status !== 'CANCELLED' && order.percent != null && (
         <div className="bg-green-50 rounded-xl p-3 space-y-1">
           <p>Franchise share ({order.percent}%): <b>{rs(order.share)}</b></p>
           <p>Dealer + Sales commission: <b>- {rs(order.commissions)}</b></p>
-          <p className="text-navy">Franchise ko milega: <b>{rs(order.net)}</b></p>
-          <p>Diya: <b>{rs(order.paid)}</b> · Baaki: <b>{rs(due)}</b></p>
+          <p className="text-navy">Payable to franchise: <b>{rs(order.net)}</b></p>
+          <p>Paid: <b>{rs(order.paid)}</b> · Due: <b>{rs(due)}</b></p>
           {isAdmin && due > 0 && <button onClick={() => onPayout(order, true)} className="mt-1 px-3 py-1.5 rounded-lg bg-white border border-green-600 text-green-700 text-xs font-bold">Mark {rs(order.net)} paid</button>}
           {isAdmin && order.paid > 0 && <button onClick={() => onPayout(order, false)} className="mt-1 ml-2 px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-600 text-xs font-bold">Undo paid</button>}
         </div>
@@ -115,7 +115,7 @@ export default function Franchise() {
         <>
           {isAdmin && (
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-              <span>{current.owner ? `Owner: ${current.owner.name} (${current.owner.phone})` : isFranchise ? 'No owner login' : 'Antia ki apni branch'} · Sales: {current.sales} · Dealers: {current.dealers}</span>
+              <span>{current.owner ? `Owner: ${current.owner.name} (${current.owner.phone})` : isFranchise ? 'No owner login' : 'Antia company branch'} · Sales: {current.sales} · Dealers: {current.dealers}</span>
               <button onClick={() => setForm({ ...blank, id: current.id, type: isFranchise ? 'franchise' : 'own', name: current.name, marginPercent: current.marginPercent ?? 25 })} className="flex items-center gap-1 text-brand font-bold"><Pencil size={14} /> Edit</button>
             </div>
           )}
@@ -126,10 +126,10 @@ export default function Franchise() {
             <Tile label="Total sales" value={rs(current.total)} />
             {isFranchise && (
               <>
-                <Tile label="Franchise share (order ke hisaab se)" value={rs(current.share)} />
+                <Tile label="Franchise share (as per each order)" value={rs(current.share)} />
                 <Tile label="Dealer + Sales commission" value={rs(current.commissions)} />
                 <Tile label="Paid to franchise" value={rs(current.paid)} />
-                <Tile label="Baaki (due)" value={rs(current.due)} />
+                <Tile label="Amount due" value={rs(current.due)} />
               </>
             )}
           </div>
@@ -150,8 +150,8 @@ export default function Franchise() {
             </div>
             {!form.id && (
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={input}>
-                <option value="franchise">Franchise (dusra malik)</option>
-                <option value="own">Antia ki apni branch</option>
+                <option value="franchise">Franchise (separate owner)</option>
+                <option value="own">Antia company branch</option>
               </select>
             )}
             {field('name', 'Name (e.g. Nashik, Pune, Sinnar Franchise)')}
