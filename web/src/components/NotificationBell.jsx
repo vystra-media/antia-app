@@ -37,8 +37,9 @@ export default function NotificationBell() {
     
     // NAYA LOGIC: Kaunse page par bhejna hai
     if (notif.type === 'ENQUIRY' || notif.type === 'ENQUIRY_REPLY') {
-       if(window.location.pathname.includes('/admin')) navigate('/admin/enquiries');
-       else navigate('/customer/enquiries');
+       const chat = notif.data?.enquiryId ? `?open=${notif.data.enquiryId}` : '';
+       if(window.location.pathname.includes('/admin')) navigate(`/admin/enquiries${chat}`);
+       else navigate(`/customer/enquiries${chat}`);
     } 
     else if (notif.type === 'COMPLAINT_STATUS' || notif.type === 'COMPLAINT_MSG') {
        if(window.location.pathname.includes('/admin')) navigate('/admin/complaints');

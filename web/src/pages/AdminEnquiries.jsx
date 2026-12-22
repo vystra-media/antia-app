@@ -1,25 +1,33 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../api';
-import { Phone, Trash2, MessageSquare, Send, X } from 'lucide-react';
+import EnquiryChat from '../components/EnquiryChat';
+import { Phone, Trash2, MessageSquare } from 'lucide-react';
 
 export default function AdminEnquiries() {
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
-  const [replyMessage, setReplyMessage] = useState('');
+  // Khuli hui chat URL mein rehti hai, taaki notification se seedha khul sake
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('open');
+  const selectedEnquiry = enquiries.find(e => e.id === openId);
+  const openChat = (id) => setParams({ open: id });
+  const closeChat = () => setParams({});
 
   const fetchEnquiries = async () => {
     try {
       const res = await api.get('/enquiries');
       setEnquiries(res.data.data);
-      if (selectedEnquiry) {
-        setSelectedEnquiry(res.data.data.find(e => e.id === selectedEnquiry.id));
-      }
     } catch (error) { console.error(error); } 
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchEnquiries(); }, []);
+  useEffect(() => {
+    fetchEnquiries();
+    // Naye message har 5 second mein check karo
+    const timer = setInterval(fetchEnquiries, 5000);
+    return () => clearInterval(timer);
+  }, [openId]);
 
   const handleDelete = async (id, e) => {
     e.stopPropagation(); // Card click ko rokne ke liye
@@ -29,14 +37,9 @@ export default function AdminEnquiries() {
     }
   };
 
-  const handleReply = async (e) => {
-    e.preventDefault();
-    if (!replyMessage.trim()) return;
-    try {
-      await api.post(`/enquiries/${selectedEnquiry.id}/reply`, { replyMessage });
-      setReplyMessage('');
-      fetchEnquiries();
-    } catch (error) { alert("Failed"); }
+  const sendMessage = async (replyMessage) => {
+    await api.post(`/enquiries/${selectedEnquiry.id}/reply`, { replyMessage });
+    await fetchEnquiries();
   };
 
   if (loading) return <div className="p-8 text-center">Loading...</div>;
@@ -51,7 +54,7 @@ export default function AdminEnquiries() {
           return (
             <div 
               key={enq.id} 
-              onClick={() => setSelectedEnquiry(enq)}
+              onClick={() => openChat(enq.id)}
               className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-brand transition cursor-pointer flex justify-between items-center"
             >
               <div className="flex-1">
@@ -75,34 +78,16 @@ export default function AdminEnquiries() {
         })}
       </div>
 
-      {/* Chat Modal */}
       {selectedEnquiry && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-md flex flex-col h-[80vh]">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-navy">Chat: {selectedEnquiry.customer?.name}</h3>
-              <button onClick={() => setSelectedEnquiry(null)}><X size={24} className="text-gray-400" /></button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto bg-gray-50 p-4 rounded-xl space-y-3 mb-4">
-              {selectedEnquiry.messages?.map((msg) => {
-                const isAdmin = msg.senderId !== selectedEnquiry.customerId;
-                return (
-                  <div key={msg.id} className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`p-3 rounded-xl text-sm max-w-[80%] ${isAdmin ? 'bg-brand text-white' : 'bg-white border'}`}>
-                      {msg.message}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleReply} className="flex gap-2">
-              <input type="text" required value={replyMessage} onChange={(e) => setReplyMessage(e.target.value)} placeholder="Type reply..." className="flex-1 p-3 border rounded-lg outline-none focus:ring-2 focus:ring-brand" />
-              <button type="submit" className="bg-brand text-white p-3 rounded-lg"><Send size={20} /></button>
-            </form>
-          </div>
-        </div>
+        <EnquiryChat
+          key={selectedEnquiry.id}
+          enquiry={selectedEnquiry}
+          title={selectedEnquiry.customer?.name || 'Customer'}
+          subtitle={[selectedEnquiry.product?.name, selectedEnquiry.customer?.phone].filter(Boolean).join(' · ')}
+          isMine={(msg) => msg.senderId !== selectedEnquiry.customerId}
+          onSend={sendMessage}
+          onClose={closeChat}
+        />
       )}
     </div>
   );

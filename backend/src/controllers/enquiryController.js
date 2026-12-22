@@ -55,6 +55,7 @@ export const getMyEnquiries = async (req, res) => {
 
 export const deleteEnquiry = async (req, res) => {
   try {
+    await prisma.enquiryMessage.deleteMany({ where: { enquiryId: req.params.id } });
     await prisma.enquiry.delete({ where: { id: req.params.id } });
     res.status(200).json({ success: true, message: 'Enquiry deleted' });
   } catch (error) { res.status(500).json({ message: error.message }); }
@@ -80,7 +81,7 @@ export const replyToEnquiryByCustomer = async (req, res) => {
     const { id } = req.params;
     const { replyMessage } = req.body;
     const enquiry = await prisma.enquiry.findUnique({ where: { id } });
-    if (!enquiry) return res.status(404).json({ message: 'Enquiry not found' });
+    if (!enquiry || enquiry.customerId !== req.user.id) return res.status(404).json({ message: 'Enquiry not found' });
 
     await prisma.enquiryMessage.create({
       data: { enquiryId: id, senderId: req.user.id, message: replyMessage }

@@ -1,10 +1,12 @@
 import { useState, useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import { ShoppingBag, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 
 export default function CustomerHome() {
   const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   
@@ -29,10 +31,13 @@ export default function CustomerHome() {
   const handleEnquirySubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/enquiries', { productId: selectedProduct.id, ...enquiryForm });
-      alert('Enquiry sent successfully!');
+      const res = await api.post('/enquiries', {
+        productId: selectedProduct.id, ...enquiryForm,
+        message: enquiryForm.message.trim() || `I am interested in ${selectedProduct.name}.`
+      });
       setShowModal(false);
       setEnquiryForm({ message: '', width: '', height: '', quantity: 1 });
+      navigate(`/customer/enquiries?open=${res.data.data.id}`);
     } catch (error) {
       alert('Failed to send enquiry.');
     }
