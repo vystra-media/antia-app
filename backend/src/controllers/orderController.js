@@ -38,7 +38,7 @@ export const createOrder = async (req, res) => {
 export const getOrders = async (req, res) => {
   try {
     const orders = await prisma.order.findMany({
-      include: { customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } }, branch: { select: { name: true } } },
+      include: { customer: { select: { name: true, phone: true } }, dealer: { select: { name: true, phone: true } }, branch: { select: { name: true } }, payments: { select: { amount: true } } },
       orderBy: { createdAt: 'desc' }
     });
     res.status(200).json({ success: true, count: orders.length, data: orders });
@@ -90,7 +90,9 @@ export const getMyOrders = async (req, res) => {
         installer: { select: { name: true, phone: true } },
         installationPhotos: true,
         statusHistory: { orderBy: { createdAt: 'asc' } },
-        feedback: { include: { media: true } }
+        feedback: { include: { media: true } },
+        // Payment ki detail sirf customer ko
+        ...(role === 'CUSTOMER' ? { payments: true } : {})
       },
       orderBy: { createdAt: 'desc' }
     });
@@ -119,14 +121,22 @@ export const assignInstaller = async (req, res) => {
 
 export const addPayment = async (req, res) => {
   try {
-    const { amount, mode, reference, note } = req.body;
-    const payment = await prisma.payment.create({ data: { orderId: req.params.id, amount: Number(amount), mode, reference, note, receivedById: req.user.id } });
-    const allPayments = await prisma.payment.aggregate({ where: { orderId: req.params.id }, _sum: { amount: true } });
-    const totalPaid = allPayments._sum.amount || 0;
-    const order = await prisma.order.findUnique({ where: { id: req.params.id } });
-    let newPaymentStatus = 'PARTIAL';
-    if (totalPaid >= order.totalAmount) newPaymentStatus = 'PAID';
-    await prisma.order.update({ where: { id: req.params.id }, data: { paymentStatus: newPaymentStatus } });
+    const { mode, reference, note } = req.body;
+    const amount = Number(req.body.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ message: 'Enter a valid amount' });
+    if (!['CASH', 'UPI', 'BANK', 'CHEQUE'].includes(mode)) return res.status(400).json({ message: 'Select a payment mode' });
+
+    const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { payments: true } });
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    const paidBefore = order.payments.reduce((sum, p) => sum + p.amount, 0);
+    if (amount > order.totalAmount - paidBefore + 0.01) {
+      return res.status(400).json({ message: `Amount is more than the balance (₹${order.totalAmount - paidBefore})` });
+    }
+
+    const payment = await prisma.payment.create({ data: { orderId: order.id, amount, mode, reference: reference || null, note: note || null, receivedById: req.user.id } });
+    const newPaymentStatus = paidBefore + amount >= order.totalAmount ? 'PAID' : 'PARTIAL';
+    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: newPaymentStatus } });
+    await createNotification(order.customerId, 'Payment Received', `₹${amount} received for order ${order.orderNo}`, 'ORDER_STATUS', { orderId: order.id });
     res.status(201).json({ success: true, data: payment, newPaymentStatus });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };

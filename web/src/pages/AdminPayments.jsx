@@ -89,7 +89,25 @@ export default function AdminPayments() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile cards */}
+        <div className="md:hidden divide-y divide-gray-100">
+          {filteredPayments.length === 0 && <p className="p-8 text-center text-gray-500">No payments found.</p>}
+          {filteredPayments.map((payment) => (
+            <div key={payment.id} className="p-4 flex justify-between gap-3">
+              <div>
+                <p className="font-bold text-brand">{payment.order?.orderNo}</p>
+                <p className="text-sm text-gray-800">{payment.order?.customer?.name}</p>
+                <p className="text-xs text-gray-500">{new Date(payment.receivedOn).toLocaleDateString('en-IN')} · {payment.mode}{payment.reference ? ` · ${payment.reference}` : ''}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-bold text-green-600">₹ {payment.amount.toLocaleString('en-IN')}</p>
+                <button onClick={() => handleDelete(payment.id)} className="mt-2 text-red-500 bg-red-50 p-2 rounded-lg" title="Delete Payment"><Trash2 size={16} /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-max">
             <thead>
               <tr className="bg-gray-50 text-gray-600 text-sm border-b">

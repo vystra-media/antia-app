@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api';
+import OrderTracker from '../components/OrderTracker';
+import PaymentModal from '../components/PaymentModal';
+import PaymentSummary from '../components/PaymentSummary';
 import WarrantyCertificate from '../components/WarrantyCertificate';
-import { ArrowLeft, CheckCircle, Clock, Package, Truck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 
 export default function AdminOrderDetail() {
   const { id } = useParams();
@@ -42,6 +45,12 @@ export default function AdminOrderDetail() {
     }
   };
 
+  const [showPayment, setShowPayment] = useState(false);
+  const reload = async () => {
+    const res = await api.get(`/orders/${id}`);
+    setOrder(res.data.data);
+  };
+
   const [months, setMonths] = useState('');
   const [terms, setTerms] = useState('');
   const [showCertificate, setShowCertificate] = useState(false);
@@ -72,9 +81,6 @@ export default function AdminOrderDetail() {
   if (loading) return <div className="p-20 text-center">Loading...</div>;
   if (!order) return <div className="p-20 text-center text-red-500">Order not found.</div>;
 
-  const stages = ['ORDER_PLACED', 'PRODUCTION', 'DISPATCHED', 'INSTALLATION'];
-  const currentStageIndex = stages.indexOf(order.status);
-
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <div className="flex justify-between items-center">
@@ -86,8 +92,8 @@ export default function AdminOrderDetail() {
         </button>
       </div>
 
-      <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="flex justify-between items-start mb-8">
+      <div className="bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+        <div className="flex flex-wrap justify-between items-start gap-4 mb-8">
           <div>
             <h2 className="text-2xl font-bold text-navy">{order.orderNo}</h2>
             <p className="text-gray-500">Customer: {order.customer?.name} ({order.customer?.phone})</p>
@@ -98,29 +104,11 @@ export default function AdminOrderDetail() {
           </div>
         </div>
 
-        <div className="relative flex justify-between items-center mb-12 mt-8">
-          <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
-          <div className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-brand z-0 transition-all duration-500" style={{ width: `${(currentStageIndex / (stages.length - 1)) * 100}%` }}></div>
-          {stages.map((stage, index) => {
-            const isCompleted = index <= currentStageIndex;
-            const isCurrent = index === currentStageIndex;
-            return (
-              <div key={stage} className="relative z-10 flex flex-col items-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-4 ${isCompleted ? 'bg-brand border-brand text-white' : 'bg-white border-gray-300 text-gray-300'}`}>
-                  {index === 0 && <Clock size={18} />}
-                  {index === 1 && <Package size={18} />}
-                  {index === 2 && <Truck size={18} />}
-                  {index === 3 && <CheckCircle size={18} />}
-                </div>
-                <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brand' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
-                  {stage.replace('_', ' ')}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        {order.status === 'CANCELLED'
+          ? <p className="bg-red-50 text-red-700 font-bold p-4 rounded-xl">This order has been cancelled.</p>
+          : <OrderTracker order={order} />}
 
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
           {[['Dealer', 'dealerId', dealers], ['Installer', 'installerId', installers]].map(([label, field, list]) => (
             <label key={field} className="block bg-gray-50 border border-gray-100 p-4 rounded-xl">
               <span className="block text-xs text-gray-500 uppercase font-bold mb-2">Assign {label}</span>
@@ -131,6 +119,13 @@ export default function AdminOrderDetail() {
             </label>
           ))}
         </div>
+
+        <div className="mt-6">
+          <PaymentSummary order={order}>
+            <button type="button" onClick={() => setShowPayment(true)} className="bg-brand text-white px-4 py-2 rounded-lg font-bold text-sm">+ Add Payment</button>
+          </PaymentSummary>
+        </div>
+        {showPayment && <PaymentModal order={order} onClose={() => setShowPayment(false)} onSaved={reload} />}
 
         {order.installationPhotos?.length > 0 && (
           <div className="mt-6">

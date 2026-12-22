@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api';
-import { Plus, IndianRupee, X, Trash2, Filter, ChevronDown } from 'lucide-react';
+import PaymentModal from '../components/PaymentModal';
+import { money, paidTotal } from '../utils/payments';
+import { Plus, IndianRupee, Trash2, Filter, ChevronDown } from 'lucide-react';
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -12,7 +14,6 @@ export default function AdminOrders() {
   // Modals & Filters
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [paymentAmount, setPaymentAmount] = useState('');
   const [updatingOrder, setUpdatingOrder] = useState(null);
   
   // Custom Dropdown State
@@ -48,18 +49,6 @@ export default function AdminOrders() {
       setFilteredOrders(orders.filter(o => o.status === statusFilter));
     }
   }, [statusFilter, orders]);
-
-  const handleAddPayment = async (e) => {
-    e.preventDefault();
-    try {
-      await api.post(`/orders/${selectedOrder.id}/payments`, { amount: paymentAmount, mode: 'CASH' });
-      setShowPaymentModal(false);
-      setPaymentAmount('');
-      fetchOrders();
-    } catch (error) {
-      alert("Failed to add payment");
-    }
-  };
 
   const handleStatusChange = async (orderId, newStatus) => {
     setUpdatingOrder(orderId);
@@ -179,9 +168,10 @@ export default function AdminOrders() {
                   </td>
                   <td className="p-4 font-semibold">₹ {order.totalAmount.toLocaleString('en-IN')}</td>
                   <td className="p-4">
-                    <span className={`px-2 py-1 rounded-md text-xs font-bold ${order.paymentStatus === 'PAID' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    <span className={`px-2 py-1 rounded-md text-xs font-bold ${order.paymentStatus === 'PAID' ? 'bg-green-100 text-green-700' : order.paymentStatus === 'PARTIAL' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>
                       {order.paymentStatus}
                     </span>
+                    {order.totalAmount > paidTotal(order) && <div className="text-xs text-gray-500 mt-1">Balance {money(order.totalAmount - paidTotal(order))}</div>}
                   </td>
                   <td className="p-4">
                     <div className="flex flex-col gap-2">
@@ -235,26 +225,7 @@ export default function AdminOrders() {
       </div>
 
       {showPaymentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-sm">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-navy">Record Payment</h3>
-              <button onClick={() => setShowPaymentModal(false)}><X size={24} className="text-gray-400 hover:text-red-500" /></button>
-            </div>
-            <p className="text-sm text-gray-500 mb-4">Order: {selectedOrder?.orderNo} | Total: ₹{selectedOrder?.totalAmount}</p>
-            <form onSubmit={handleAddPayment}>
-              <input 
-                type="number" 
-                required 
-                value={paymentAmount} 
-                onChange={(e) => setPaymentAmount(e.target.value)} 
-                placeholder="Amount (₹)" 
-                className="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-brand outline-none" 
-              />
-              <button type="submit" className="w-full bg-brand text-white py-3 rounded-lg font-bold hover:bg-brandDark transition">Save Payment</button>
-            </form>
-          </div>
-        </div>
+        <PaymentModal order={selectedOrder} onClose={() => setShowPaymentModal(false)} onSaved={fetchOrders} />
       )}
     </div>
   );

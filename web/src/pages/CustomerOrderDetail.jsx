@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
+import PaymentSummary from '../components/PaymentSummary';
 import OrderTracker, { STAGES } from '../components/OrderTracker';
 import CustomerFeedback from './CustomerFeedback';
 import WarrantyCertificate from '../components/WarrantyCertificate';
@@ -91,6 +92,10 @@ export default function CustomerOrderDetail() {
             <OrderTracker order={order} />
           </>
         )}
+      </section>
+
+      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 md:p-6">
+        <PaymentSummary order={order} />
       </section>
 
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 md:p-6">
