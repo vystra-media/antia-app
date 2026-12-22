@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
@@ -54,7 +55,7 @@ export default function CustomerOrderDetail() {
     fetchOrder();
   }, [id, reload]);
 
-  if (loading) return <div className="p-10 text-center text-gray-500">Loading...</div>;
+  if (loading) return <Loader />;
   if (!order) return <div className="p-10 text-center text-red-600">Order not found.</div>;
 
   const cancelled = order.status === 'CANCELLED';

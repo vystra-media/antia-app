@@ -1,5 +1,5 @@
 import express from 'express';
-import { createOffer, getOffers, getActiveOffers, deleteOffer, updateOffer } from '../controllers/offerController.js';
+import { createOffer, getOffers, getActiveOffers, deleteOffer } from '../controllers/offerController.js';
 import { protect, authorize } from '../middlewares/auth.js';
 
 const router = express.Router();
@@ -14,7 +14,6 @@ router.route('/')
   .get(authorize('ADMIN'), getOffers);
 
 router.route('/:id')
-  .put(authorize('ADMIN'), updateOffer)
   .delete(authorize('ADMIN'), deleteOffer);
 
 export default router;

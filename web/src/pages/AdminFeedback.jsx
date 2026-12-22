@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
@@ -24,7 +25,7 @@ export default function AdminFeedback() {
     fetchFeedback();
   }, []);
 
-  if (loading) return <div className="p-8 text-center">Loading feedback...</div>;
+  if (loading) return <Loader text="Loading feedback..." />;
 
   return (
     <div className="space-y-6">

@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 import { Bell, CheckCircle } from 'lucide-react';
@@ -29,7 +30,7 @@ export default function InstallerNotifications() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading...</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">

@@ -1,75 +1,59 @@
 import prisma from '../utils/prisma.js';
 import { createNotification } from './notificationController.js';
 
+// Sirf festival wishes. (Database table ka naam 'Offer' hi hai; template ka naam bannerUrl mein rehta hai.)
+const AUDIENCES = ['ALL', 'CUSTOMER', 'DEALER', 'INSTALLER'];
+
 export const createOffer = async (req, res) => {
   try {
-    const { title, description, discountPercent, startDate, endDate, audience, type, productId } = req.body;
-    
-    const offer = await prisma.offer.create({
+    const title = String(req.body.title || '').trim();
+    const message = String(req.body.message || '').trim();
+    const audience = req.body.audience || 'ALL';
+    if (!title || !message) return res.status(400).json({ message: 'Title and message are required' });
+    if (!AUDIENCES.includes(audience)) return res.status(400).json({ message: 'Invalid audience' });
+
+    const now = new Date();
+    const wish = await prisma.offer.create({
       data: {
-        title, description, 
-        discountPercent: Number(discountPercent) || 0,
-        startDate: new Date(startDate), endDate: new Date(endDate), 
-        status: 'LIVE',
-        audience: audience || 'ALL',
-        type: type || 'OFFER',
-        productId: productId || null
+        title, description: message, audience, type: 'WISH', status: 'LIVE',
+        bannerUrl: req.body.templateKey || null,
+        startDate: now, endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+        createdById: req.user.id
       }
     });
 
-    let targetUsers = [];
-    if (audience === 'DEALER') {
-      targetUsers = await prisma.user.findMany({ where: { role: 'DEALER' } });
-    } else if (audience === 'ALL') {
-      targetUsers = await prisma.user.findMany({ where: { role: { in: ['CUSTOMER', 'DEALER'] } } });
-    } else {
-      targetUsers = await prisma.user.findMany({ where: { role: 'CUSTOMER', city: audience } });
+    const users = await prisma.user.findMany({
+      where: { isActive: true, role: audience === 'ALL' ? { in: ['CUSTOMER', 'DEALER', 'INSTALLER'] } : audience },
+      select: { id: true }
+    });
+    for (const user of users) {
+      await createNotification(user.id, title, message, 'OFFER', { offerId: wish.id });
     }
-
-    for (const user of targetUsers) {
-      await createNotification(
-        user.id,
-        type === 'WISH' ? `Greetings: ${title}` : `New Offer: ${title}`,
-        description || 'Check out our latest update!',
-        'OFFER',
-        { offerId: offer.id }
-      );
-    }
-    res.status(201).json({ success: true, data: offer });
+    res.status(201).json({ success: true, data: wish, sentTo: users.length });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 export const getOffers = async (req, res) => {
   try {
-    const offers = await prisma.offer.findMany({ orderBy: { createdAt: 'desc' } });
-    res.status(200).json({ success: true, data: offers });
+    const wishes = await prisma.offer.findMany({ where: { type: 'WISH' }, orderBy: { createdAt: 'desc' } });
+    res.status(200).json({ success: true, data: wishes });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
+// Har user ko sirf apne liye bheji gayi, pichle 30 din ki wishes
 export const getActiveOffers = async (req, res) => {
   try {
-    const offers = await prisma.offer.findMany({ orderBy: { createdAt: 'desc' } });
-    res.status(200).json({ success: true, data: offers });
-  } catch (error) { 
-    console.error("GET OFFERS ERROR:", error);
-    res.status(500).json({ message: error.message }); 
-  }
+    const wishes = await prisma.offer.findMany({
+      where: { type: 'WISH', audience: { in: ['ALL', req.user.role] }, endDate: { gte: new Date() } },
+      orderBy: { createdAt: 'desc' }
+    });
+    res.status(200).json({ success: true, data: wishes });
+  } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
 export const deleteOffer = async (req, res) => {
   try {
     await prisma.offer.delete({ where: { id: req.params.id } });
-    res.status(200).json({ success: true, message: 'Offer deleted' });
-  } catch (error) { res.status(500).json({ message: error.message }); }
-};
-
-export const updateOffer = async (req, res) => {
-  try {
-    const { title, description, discountPercent, startDate, endDate, status } = req.body;
-    const offer = await prisma.offer.update({
-      where: { id: req.params.id },
-      data: { title, description, discountPercent: Number(discountPercent), startDate: new Date(startDate), endDate: new Date(endDate), status }
-    });
-    res.status(200).json({ success: true, data: offer });
+    res.status(200).json({ success: true, message: 'Wish deleted' });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };

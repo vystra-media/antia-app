@@ -59,11 +59,9 @@ export default function NotificationBell() {
     else if (notif.type === 'FEEDBACK') {
        navigate('/admin/feedback');
     }
-    // YEH NAYA HAI: Offer/Wish notification par click karne se
     else if (notif.type === 'OFFER') {
-       if(window.location.pathname.includes('/admin')) navigate('/admin/offers');
-       else if(window.location.pathname.startsWith('/dealer')) navigate('/dealer/offers');
-       else navigate('/customer/offers');
+       const section = window.location.pathname.split('/')[1];
+       navigate(`/${section}/wishes`);
     }
   };
 

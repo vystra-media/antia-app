@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api';
@@ -78,7 +79,7 @@ export default function AdminOrderDetail() {
     }
   };
 
-  if (loading) return <div className="p-20 text-center">Loading...</div>;
+  if (loading) return <Loader />;
   if (!order) return <div className="p-20 text-center text-red-500">Order not found.</div>;
 
   return (

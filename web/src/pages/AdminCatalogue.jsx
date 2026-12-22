@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 import { compressImage } from '../utils/compressImage';
@@ -101,7 +102,7 @@ export default function AdminCatalogue() {
     setShowProductModal(true);
   };
 
-  if (loading) return <div className="p-8 text-center text-gray-500">Loading...</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="space-y-4 md:space-y-6">

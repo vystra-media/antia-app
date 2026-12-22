@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
@@ -20,7 +21,7 @@ export default function DealerOrderDetail() {
     fetchOrder();
   }, [id]);
 
-  if (loading) return <div className="p-10 text-center text-gray-500">Loading...</div>;
+  if (loading) return <Loader />;
   if (!order) return <div className="p-10 text-center text-red-600">Order not found.</div>;
 
   const address = [order.customer?.address, order.customer?.city].filter(Boolean).join(', ');

@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 import { IndianRupee, Trash2, Search, TrendingUp } from 'lucide-react';
@@ -40,7 +41,7 @@ export default function AdminPayments() {
     p.order?.customer?.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading) return <div className="p-8 text-center">Loading payments...</div>;
+  if (loading) return <Loader text="Loading payments..." />;
 
   return (
     <div className="space-y-6">

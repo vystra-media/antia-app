@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
@@ -26,7 +27,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (failed) return <div className="p-8 text-center text-red-600">Could not load the dashboard. Please refresh.</div>;
-  if (!stats) return <div className="p-8 text-center text-gray-500">Loading dashboard...</div>;
+  if (!stats) return <Loader text="Loading dashboard..." />;
 
   const users = stats.users || {};
   const stages = stats.stages || [];

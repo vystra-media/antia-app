@@ -16,28 +16,28 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminOrders from './pages/AdminOrders';
 import AdminUsers from './pages/AdminUsers';
 import AdminCatalogue from './pages/AdminCatalogue';
-import AdminOffers from './pages/AdminOffers';
+import AdminWishes from './pages/AdminWishes';
+import Wishes from './pages/Wishes';
 import CustomerLayout from './components/CustomerLayout'; 
 import CustomerHome from './pages/CustomerHome'; 
 import CustomerOrders from './pages/CustomerOrders'; 
 import CustomerComplaints from './pages/CustomerComplaints';
 import CustomerOrderDetail from './pages/CustomerOrderDetail'; 
 import CustomerEnquiries from './pages/CustomerEnquiries';
-import CustomerOffers from './pages/CustomerOffers';
 import DealerLayout from './components/DealerLayout';
 import DealerDashboard from './pages/DealerDashboard';
 import DealerCatalogue from './pages/DealerCatalogue';
 import DealerOrderDetail from './pages/DealerOrderDetail';
-import DealerOffers from './pages/DealerOffers';
 import InstallerLayout from './components/InstallerLayout'; 
 import InstallerNotifications from './pages/InstallerNotifications';
 import InstallerProfile from './pages/InstallerProfile';
 import { useContext } from 'react';
 import RequestStatus from './components/RequestStatus';
+import Loader from './components/Loader';
 
 const ProtectedRoute = ({ children, role }) => {
   const { user, loading } = useContext(AuthContext);
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <Loader />;
   if (!user) return <Navigate to="/login" />;
   if (role && user.role !== role) return <Navigate to="/login" />;
   return children;
@@ -58,7 +58,7 @@ function AppRoutes() {
         <Route path="dealers" element={<AdminDealers />} /> {/* Naya */}
         <Route path="catalogue" element={<AdminCatalogue />} />
         <Route path="complaints" element={<AdminComplaints />} />
-        <Route path="offers" element={<AdminOffers />} />
+        <Route path="wishes" element={<AdminWishes />} />
         <Route path="create-order" element={<AdminCreateOrder />} />
         <Route path="payments" element={<AdminPayments />} />
         <Route path="enquiries" element={<AdminEnquiries />} />
@@ -71,14 +71,14 @@ function AppRoutes() {
         <Route path="orders/:id" element={<CustomerOrderDetail />} />
         <Route path="complaints" element={<CustomerComplaints />} />
         <Route path="enquiries" element={<CustomerEnquiries />} />
-        <Route path="offers" element={<CustomerOffers />} />
+        <Route path="wishes" element={<Wishes />} />
       </Route>
 
       <Route path="/dealer" element={<ProtectedRoute role="DEALER"><DealerLayout /></ProtectedRoute>}>
         <Route index element={<DealerDashboard />} />
         <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="orders/:id" element={<DealerOrderDetail />} />
-        <Route path="offers" element={<DealerOffers />} />
+        <Route path="wishes" element={<Wishes />} />
       </Route>
 
       <Route path="/installer" element={<ProtectedRoute role="INSTALLER"><InstallerLayout /></ProtectedRoute>}>
@@ -86,6 +86,7 @@ function AppRoutes() {
         <Route path="catalogue" element={<DealerCatalogue />} />
         <Route path="notifications" element={<InstallerNotifications />} />
         <Route path="profile" element={<InstallerProfile />} />
+        <Route path="wishes" element={<Wishes />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/login" />} />

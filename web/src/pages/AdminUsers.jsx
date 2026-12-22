@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import PasswordInput from '../components/PasswordInput';
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
@@ -90,7 +91,7 @@ export default function AdminUsers() {
     (u.name.toLowerCase().includes(searchTerm.toLowerCase()) || u.phone.includes(searchTerm))
   );
 
-  if (loading) return <div className="p-8 text-center">Loading users...</div>;
+  if (loading) return <Loader text="Loading users..." />;
 
   return (
     <div className="space-y-4 md:space-y-6">

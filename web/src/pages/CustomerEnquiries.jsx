@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api';
@@ -34,7 +35,7 @@ export default function CustomerEnquiries() {
     await fetchEnquiries();
   };
 
-  if (loading) return <div className="p-8 text-center">Loading...</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="space-y-4 md:space-y-6">

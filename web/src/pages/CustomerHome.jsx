@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
@@ -51,7 +52,7 @@ export default function CustomerHome() {
       </div>
 
       {loading ? (
-        <div className="text-center py-20">Loading products...</div>
+        <Loader text="Loading products..." />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {products.map((product) => (

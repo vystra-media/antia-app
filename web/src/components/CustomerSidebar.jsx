@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Package, ShoppingBag, MessageSquare, LogOut, Search, Tag, X } from 'lucide-react';
+import { Package, ShoppingBag, MessageSquare, LogOut, Search, Gift, X } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -11,7 +11,7 @@ export default function CustomerSidebar({ isOpen, setIsOpen }) {
   const menuItems = [
     { name: 'Catalogue', path: '/customer', icon: Package },
     { name: 'My Orders', path: '/customer/orders', icon: ShoppingBag },
-    { name: 'Offers', path: '/customer/offers', icon: Tag },
+    { name: 'Wishes', path: '/customer/wishes', icon: Gift },
     { name: 'Enquiries', path: '/customer/enquiries', icon: Search },
     { name: 'Complaints', path: '/customer/complaints', icon: MessageSquare },
   ];

@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
@@ -8,6 +9,7 @@ export default function AdminCreateOrder() {
   const [dealers, setDealers] = useState([]);
   const [installers, setInstallers] = useState([]);
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   
   const [formData, setFormData] = useState({
     customerId: '', dealerId: '', installerId: '', 
@@ -29,6 +31,8 @@ export default function AdminCreateOrder() {
         setProducts(prodRes.data.data);
       } catch (error) {
         console.error(error);
+      } finally {
+        setLoading(false);
       }
     };
     fetchData();
@@ -56,6 +60,8 @@ export default function AdminCreateOrder() {
       alert(error.response?.data?.message || "Failed to create order");
     }
   };
+
+  if (loading) return <Loader text="Loading form..." />;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">

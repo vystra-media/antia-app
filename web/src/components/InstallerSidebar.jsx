@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Package, Bell, User, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Package, Gift, Bell, User, LogOut, X } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -12,6 +12,7 @@ export default function InstallerSidebar({ isOpen, setIsOpen }) {
     { name: 'Catalogue', path: '/installer/catalogue', icon: Package },
     { name: 'My Jobs', path: '/installer', icon: LayoutDashboard },
     { name: 'Notifications', path: '/installer/notifications', icon: Bell },
+    { name: 'Wishes', path: '/installer/wishes', icon: Gift },
     { name: 'My Profile', path: '/installer/profile', icon: User },
   ];
 

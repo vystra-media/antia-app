@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 
@@ -27,7 +28,7 @@ export default function AdminComplaints() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading...</div>;
+  if (loading) return <Loader />;
 
   return (
     <div className="space-y-6">

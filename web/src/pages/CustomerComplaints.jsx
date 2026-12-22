@@ -1,9 +1,11 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 import { Plus, X } from 'lucide-react';
 
 export default function CustomerComplaints() {
   const [complaints, setComplaints] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ subject: '', description: '', category: 'PRODUCT_QUALITY', priority: 'MEDIUM' });
 
@@ -13,6 +15,8 @@ export default function CustomerComplaints() {
       setComplaints(res.data.data);
     } catch (error) {
       console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -31,6 +35,8 @@ export default function CustomerComplaints() {
       alert("Failed to submit complaint");
     }
   };
+
+  if (loading) return <Loader text="Loading complaints..." />;
 
   return (
     <div className="space-y-6">

@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
@@ -25,7 +26,7 @@ export default function DealerDashboard() {
       <h2 className="text-xl md:text-2xl font-bold text-navy mb-4">Assigned Jobs</h2>
 
       {loading ? (
-        <div className="text-center text-gray-500 py-10">Loading...</div>
+        <Loader />
       ) : (
         <div className="grid gap-4 md:gap-6">
           {jobs.map((job) => (

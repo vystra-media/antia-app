@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -26,7 +27,7 @@ export default function VendorOrderDetail() {
     fetchOrder();
   }, [id]);
 
-  if (loading) return <div className="p-20 text-center">Loading...</div>;
+  if (loading) return <Loader />;
   if (!order) return <div className="p-20 text-center text-red-500">Order not found.</div>;
 
   const stages = ['ORDER_PLACED', 'PRODUCTION', 'DISPATCHED', 'INSTALLATION'];

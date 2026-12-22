@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Tag, LogOut, IndianRupee, Search, Star, X, Store } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Users, Package, MessageSquare, Gift, LogOut, IndianRupee, Search, Star, X, Store } from 'lucide-react';
 import { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import Logo from '../assets/logo.png';
@@ -18,7 +18,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Enquiries', path: '/admin/enquiries', icon: Search },
     { name: 'Complaints', path: '/admin/complaints', icon: MessageSquare },
     { name: 'Feedback', path: '/admin/feedback', icon: Star },
-    { name: 'Offers', path: '/admin/offers', icon: Tag },
+    { name: 'Wishes', path: '/admin/wishes', icon: Gift },
   ];
 
   return (

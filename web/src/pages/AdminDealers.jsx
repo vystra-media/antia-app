@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect } from 'react';
 import api from '../api';
 import { CheckCircle, XCircle, Eye, Phone } from 'lucide-react';
@@ -25,7 +26,7 @@ export default function AdminDealers() {
     } catch (error) { alert('Failed to update KYC'); }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading dealers...</div>;
+  if (loading) return <Loader text="Loading dealers..." />;
 
   return (
     <div className="space-y-4 md:space-y-6">

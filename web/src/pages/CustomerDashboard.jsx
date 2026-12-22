@@ -1,3 +1,4 @@
+import Loader from '../components/Loader';
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../api';
@@ -48,7 +49,7 @@ export default function CustomerDashboard() {
         <h2 className="text-2xl font-bold text-navy mb-6">My Orders</h2>
 
         {loading ? (
-          <div className="text-center text-gray-500">Loading...</div>
+          <Loader />
         ) : orders.length === 0 ? (
           <div className="bg-white p-8 rounded-xl text-center text-gray-500 shadow-sm">No orders yet.</div>
         ) : (
