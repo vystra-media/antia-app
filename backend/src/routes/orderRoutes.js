@@ -3,7 +3,7 @@ import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import { 
-  createOrder, getOrders, updateOrderStatus, getMyOrders, assignInstaller, addPayment, uploadInstallationPhotos, getOrderById, deleteOrder
+  createOrder, getOrders, updateOrderStatus, getMyOrders, assignInstaller, addPayment, uploadInstallationPhotos, getOrderById, deleteOrder, issueCertificate
 } from '../controllers/orderController.js';
 import { orderFeedbackRouter } from './feedbackRoutes.js';
 import { protect, authorize } from '../middlewares/auth.js';
@@ -36,6 +36,7 @@ router.route('/:id')
 router.use('/:id/feedback', orderFeedbackRouter);
 router.patch('/:id/status', authorize('ADMIN', 'VENDOR', 'INSTALLER'), updateOrderStatus);
 router.patch('/:id/assign', authorize('ADMIN'), assignInstaller);
+router.post('/:id/certificate', authorize('ADMIN'), issueCertificate);
 router.post('/:id/payments', authorize('ADMIN'), addPayment);
 router.post('/:id/photos', authorize('INSTALLER', 'ADMIN'), upload.array('photos', 5), uploadInstallationPhotos);
 

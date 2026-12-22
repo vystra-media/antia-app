@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api';
 import { Star, Download, X } from 'lucide-react';
 
@@ -40,7 +41,8 @@ export default function AdminFeedback() {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="font-bold text-navy text-lg">{fb.customer?.name}</h3>
-                  <p className="text-sm text-gray-500">Order: {fb.order?.orderNo}</p>
+                  <p className="text-sm text-gray-500">Order: <Link to={`/admin/orders/${fb.order?.id}`} className="text-brand font-semibold underline">{fb.order?.orderNo}</Link></p>
+                  {fb.installerRating && <p className="text-sm text-gray-500">Installer rating: {fb.installerRating}/5</p>}
                 </div>
                 <div className="flex text-yellow-400">
                   {[...Array(5)].map((_, i) => (
@@ -55,7 +57,7 @@ export default function AdminFeedback() {
               {fb.media && fb.media.length > 0 && (
                 <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-gray-100">
                   {fb.media.map((m) => {
-                    const imagePath = m.url.replace('https://antia-backend-avga.onrender.com', '');
+                    const imagePath = m.url.startsWith('/') ? `https://antia-backend-avga.onrender.com${m.url}` : m.url;
                     
                     return (
                       <div 

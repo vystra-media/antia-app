@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api';
+import WarrantyCertificate from '../components/WarrantyCertificate';
 import { ArrowLeft, CheckCircle, Clock, Package, Truck, Trash2 } from 'lucide-react';
 
 export default function AdminOrderDetail() {
@@ -38,6 +39,21 @@ export default function AdminOrderDetail() {
       setOrder(res.data.data);
     } catch (error) {
       alert(error.response?.data?.message || 'Failed to assign');
+    }
+  };
+
+  const [months, setMonths] = useState('');
+  const [terms, setTerms] = useState('');
+  const [showCertificate, setShowCertificate] = useState(false);
+
+  const issueCertificate = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post(`/orders/${id}/certificate`, { months: Number(months), terms });
+      const res = await api.get(`/orders/${id}`);
+      setOrder(res.data.data);
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to issue certificate');
     }
   };
 
@@ -128,6 +144,21 @@ export default function AdminOrderDetail() {
             </div>
           </div>
         )}
+
+        {order.installationCompleted && (
+          <form onSubmit={issueCertificate} className="mt-6 p-4 md:p-6 rounded-xl border border-brand/30 bg-brandLight space-y-3">
+            <h3 className="font-bold text-navy">Temporary Warranty Certificate</h3>
+            {order.certificate && (
+              <button type="button" onClick={() => setShowCertificate(true)} className="bg-white border border-brand text-brand px-4 py-2 rounded-lg font-bold">
+                View issued certificate ({order.certificate.months} months)
+              </button>
+            )}
+            <input type="number" min="1" max="240" required value={months} onChange={(e) => setMonths(e.target.value)} placeholder="Warranty period (months)" className="w-full p-3 bg-white border rounded-lg" />
+            <textarea value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="Terms and conditions (optional)" rows="3" className="w-full p-3 bg-white border rounded-lg" />
+            <button type="submit" className="bg-brand text-white px-5 py-3 rounded-lg font-bold">{order.certificate ? 'Issue again' : 'Issue certificate to customer'}</button>
+          </form>
+        )}
+        {showCertificate && <WarrantyCertificate order={order} onClose={() => setShowCertificate(false)} />}
 
         <div className="mt-6 bg-gray-50 p-6 rounded-xl border border-gray-100">
           <h3 className="font-bold text-navy mb-4">Order Items</h3>

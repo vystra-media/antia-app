@@ -1,5 +1,6 @@
 import { createNotification } from './notificationController.js';
 import prisma from '../utils/prisma.js';
+import { CERT_PREFIX, withCertificate } from '../utils/certificate.js';
 
 const generateOrderNo = async () => {
   const year = new Date().getFullYear();
@@ -60,7 +61,7 @@ export const updateOrderStatus = async (req, res) => {
       data: {
         status,
         ...(status === 'INSTALLATION' ? { installationCompleted: true, completedAt: new Date() } : {}),
-        statusHistory: { create: { fromStatus: order.status, toStatus: status, changedById: req.user.id, note: note || `Status changed` } }
+        statusHistory: { create: { fromStatus: order.status, toStatus: status, changedById: req.user.id, note: note && !note.startsWith(CERT_PREFIX) ? note : `Status changed` } }
       }
     });
     if (['PRODUCTION', 'DISPATCHED', 'INSTALLATION'].includes(status)) {
@@ -88,11 +89,12 @@ export const getMyOrders = async (req, res) => {
         dealer: { select: { name: true, phone: true } }, 
         installer: { select: { name: true, phone: true } },
         installationPhotos: true,
-        statusHistory: { select: { toStatus: true, createdAt: true }, orderBy: { createdAt: 'asc' } }
+        statusHistory: { orderBy: { createdAt: 'asc' } },
+        feedback: { include: { media: true } }
       },
       orderBy: { createdAt: 'desc' }
     });
-    res.status(200).json({ success: true, count: orders.length, data: orders });
+    res.status(200).json({ success: true, count: orders.length, data: orders.map(withCertificate) });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
@@ -155,11 +157,28 @@ export const getOrderById = async (req, res) => {
         installer: { select: { name: true, phone: true } },
         items: { include: { product: true } },
         installationPhotos: true,
-        payments: true
+        payments: true,
+        statusHistory: { orderBy: { createdAt: 'asc' } }
       }
     });
     if (!order) return res.status(404).json({ message: 'Order not found' });
-    res.status(200).json({ success: true, data: order });
+    res.status(200).json({ success: true, data: withCertificate(order) });
+  } catch (error) { res.status(500).json({ message: error.message }); }
+};
+
+export const issueCertificate = async (req, res) => {
+  try {
+    const months = Number(req.body.months);
+    const terms = String(req.body.terms || '').trim().slice(0, 2000);
+    if (!Number.isInteger(months) || months < 1 || months > 240) return res.status(400).json({ message: 'Enter warranty period in months' });
+    const order = await prisma.order.findUnique({ where: { id: req.params.id } });
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    if (!order.installationCompleted) return res.status(400).json({ message: 'Installation is not complete yet' });
+    await prisma.orderStatusHistory.create({
+      data: { orderId: order.id, fromStatus: order.status, toStatus: order.status, changedById: req.user.id, note: CERT_PREFIX + JSON.stringify({ months, terms }) }
+    });
+    await createNotification(order.customerId, 'Warranty Certificate Issued', `Certificate for order ${order.orderNo} is ready`, 'ORDER_STATUS', { orderId: order.id });
+    res.status(201).json({ success: true });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
 
@@ -169,6 +188,7 @@ export const deleteOrder = async (req, res) => {
     await prisma.orderStatusHistory.deleteMany({ where: { orderId: req.params.id } });
     await prisma.payment.deleteMany({ where: { orderId: req.params.id } });
     await prisma.installationPhoto.deleteMany({ where: { orderId: req.params.id } });
+    await prisma.feedbackMedia.deleteMany({ where: { feedback: { orderId: req.params.id } } });
     await prisma.feedback.deleteMany({ where: { orderId: req.params.id } });
     await prisma.order.delete({ where: { id: req.params.id } });
     res.status(200).json({ success: true, message: 'Order deleted successfully' });

@@ -1,4 +1,5 @@
 import prisma from '../utils/prisma.js';
+import { createNotification } from './notificationController.js';
 
 export const createFeedback = async (req, res) => {
   try {
@@ -23,7 +24,7 @@ export const createFeedback = async (req, res) => {
         overallRating: Number(overallRating),
         installerRating: installerRating ? Number(installerRating) : null,
         reviewText,
-        showPublicly: showPublicly !== undefined ? showPublicly : true,
+        showPublicly: showPublicly !== undefined ? String(showPublicly) === 'true' : true,
         editableUntil
       }
     });
@@ -36,11 +37,16 @@ export const createFeedback = async (req, res) => {
           data: {
             feedbackId: feedback.id,
             type: isVideo ? 'VIDEO' : 'IMAGE',
-            url: `/uploads/feedback/${file.filename}`, // Yahan change kiya
-            sizeBytes: file.size
+            url: file.path,
+            sizeBytes: file.size || 0
           }
         });
       }
+    }
+
+    const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
+    for (const admin of admins) {
+      await createNotification(admin.id, 'New Customer Feedback', `${order.orderNo}: ${feedback.overallRating}/5`, 'FEEDBACK', { orderId: id });
     }
 
     res.status(201).json({ success: true, data: feedback });
@@ -53,7 +59,7 @@ export const getAllFeedback = async (req, res) => {
   try {
     const feedbacks = await prisma.feedback.findMany({
       include: {
-        order: { select: { orderNo: true } },
+        order: { select: { id: true, orderNo: true } },
         customer: { select: { name: true } },
         media: true
       },
