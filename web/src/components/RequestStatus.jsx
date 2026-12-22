@@ -31,7 +31,7 @@ export default function RequestStatus() {
     <div className="no-print" role="status">
       {busy && <div className="loading-bar" />}
       {(slow || toast) && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] bg-navy text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+        <div className="fixed bottom-24 md:bottom-4 left-1/2 -translate-x-1/2 z-[100] bg-navy text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
           {slow ? 'Please wait, server is starting…' : `✓ ${toast}`}
         </div>
       )}
