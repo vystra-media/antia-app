@@ -9,8 +9,8 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const location = useLocation();
 
   const menuItems = [
-    { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    { name: 'Catalogue', path: '/admin/catalogue', icon: Package },
     { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
     { name: 'Payments', path: '/admin/payments', icon: IndianRupee },
     { name: 'Users', path: '/admin/users', icon: Users },

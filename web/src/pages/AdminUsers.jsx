@@ -1,6 +1,7 @@
 import PasswordInput from '../components/PasswordInput';
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import { useSearchParams } from 'react-router-dom';
 import api from '../api';
 import { UserPlus, X, Search, Phone, MapPin } from 'lucide-react';
 
@@ -9,6 +10,8 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [params, setParams] = useSearchParams();
+  const roleFilter = params.get('role') || 'ALL';
   
   const [formData, setFormData] = useState({
     name: '', phone: '', password: '', role: 'CUSTOMER', city: ''
@@ -82,9 +85,9 @@ export default function AdminUsers() {
   };
 
   // Search Filter
-  const filteredUsers = users.filter(u => 
-    u.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    u.phone.includes(searchTerm)
+  const filteredUsers = users.filter(u =>
+    (roleFilter === 'ALL' || u.role === roleFilter) &&
+    (u.name.toLowerCase().includes(searchTerm.toLowerCase()) || u.phone.includes(searchTerm))
   );
 
   if (loading) return <div className="p-8 text-center">Loading users...</div>;
@@ -108,6 +111,14 @@ export default function AdminUsers() {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {[['ALL', 'All'], ['CUSTOMER', 'Customers'], ['DEALER', 'Dealers'], ['INSTALLER', 'Installers'], ['ADMIN', 'Admins']].map(([role, label]) => (
+          <button key={role} onClick={() => setParams(role === 'ALL' ? {} : { role })} className={`px-3 py-1.5 rounded-full text-sm font-semibold ${roleFilter === role ? 'bg-brand text-white' : 'bg-white border border-gray-200 text-gray-600'}`}>
+            {label} ({role === 'ALL' ? users.length : users.filter(u => u.role === role).length})
+          </button>
+        ))}
       </div>
 
       {/* Desktop Table View */}

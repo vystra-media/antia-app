@@ -20,7 +20,7 @@ export default function Login() {
     setIsLoading(true);
     try {
       const user = await login(phone, password);
-      if (user.role === 'ADMIN') navigate('/admin/catalogue');
+      if (user.role === 'ADMIN') navigate('/admin');
       else if (user.role === 'CUSTOMER') navigate('/customer');
       else if (user.role === 'DEALER') navigate('/dealer/catalogue');
       else if (user.role === 'INSTALLER') navigate('/installer/catalogue');

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import PaymentModal from '../components/PaymentModal';
 import { money, paidTotal } from '../utils/payments';
@@ -17,7 +17,7 @@ export default function AdminOrders() {
   const [updatingOrder, setUpdatingOrder] = useState(null);
   
   // Custom Dropdown State
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState(useSearchParams()[0].get('status') || 'ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const filterOptions = [
@@ -26,6 +26,7 @@ export default function AdminOrders() {
     { label: 'Production', value: 'PRODUCTION' },
     { label: 'Dispatched', value: 'DISPATCHED' },
     { label: 'Installation', value: 'INSTALLATION' },
+    { label: 'Cancelled', value: 'CANCELLED' },
   ];
 
   const fetchOrders = async () => {
