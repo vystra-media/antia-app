@@ -28,8 +28,8 @@ export default function AdminOrderDetail() {
   const [installers, setInstallers] = useState([]);
 
   useEffect(() => {
-    api.get('/users?role=DEALER').then(res => setDealers(res.data.data.filter(d => !['PENDING', 'REJECTED'].includes(d.dealerProfile?.kycStatus)))).catch(console.error);
-    api.get('/users?role=INSTALLER').then(res => setInstallers(res.data.data)).catch(console.error);
+    api.get('/users?role=DEALER').then(res => setDealers(res.data.data.filter(d => d.isActive && !['PENDING', 'REJECTED'].includes(d.dealerProfile?.kycStatus)))).catch(console.error);
+    api.get('/users?role=INSTALLER').then(res => setInstallers(res.data.data.filter(u => u.isActive))).catch(console.error);
   }, []);
 
   const assign = async (field, value) => {

@@ -9,6 +9,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -68,6 +69,11 @@ export default function Login() {
                 placeholder="••••••••" required disabled={isLoading} />
             </div>
           </div>
+
+          <div className="text-right">
+            <button type="button" onClick={() => setShowForgot(!showForgot)} className="text-xs text-brand font-semibold hover:underline">Forgot password?</button>
+          </div>
+          {showForgot && <p className="text-xs text-gray-700 bg-brandLight p-3 rounded-lg">Please contact Antia Interior Studios admin. They will set a new password for your account.</p>}
 
           <button type="submit" disabled={isLoading}
             className="w-full flex justify-center py-2.5 px-4 rounded-lg shadow-md shadow-brand/20 text-sm font-bold text-white bg-brand hover:bg-brandDark transition-all items-center gap-2 mt-2 disabled:opacity-70">

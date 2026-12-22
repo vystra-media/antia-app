@@ -99,6 +99,10 @@ export const loginUser = async (req, res) => {
 
     if (user && (await bcrypt.compare(password, user.passwordHash))) {
       
+      if (!user.isActive) {
+        return res.status(403).json({ message: 'Your account is blocked. Please contact Admin.' });
+      }
+
       // Dealer ka KYC check karo
       if (user.role === 'DEALER' && user.dealerProfile?.kycStatus === 'PENDING') {
         return res.status(403).json({ 

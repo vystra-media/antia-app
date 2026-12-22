@@ -14,4 +14,14 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Session khatam ya account blocked ho to login page par bhejo
+api.interceptors.response.use((res) => res, (error) => {
+  if (error.response?.status === 401 && !error.config?.url?.startsWith('/auth/') && localStorage.getItem('token')) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+  return Promise.reject(error);
+});
+
 export default api;

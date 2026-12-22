@@ -23,9 +23,9 @@ export default function AdminCreateOrder() {
           api.get('/users?role=INSTALLER'),
           api.get('/catalogue/products')
         ]);
-        setCustomers(custRes.data.data);
-        setDealers(dealerRes.data.data.filter(d => d.dealerProfile?.kycStatus !== 'PENDING' && d.dealerProfile?.kycStatus !== 'REJECTED'));
-        setInstallers(instRes.data.data);
+        setCustomers(custRes.data.data.filter(u => u.isActive));
+        setDealers(dealerRes.data.data.filter(d => d.isActive && d.dealerProfile?.kycStatus !== 'PENDING' && d.dealerProfile?.kycStatus !== 'REJECTED'));
+        setInstallers(instRes.data.data.filter(u => u.isActive));
         setProducts(prodRes.data.data);
       } catch (error) {
         console.error(error);

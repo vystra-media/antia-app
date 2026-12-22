@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 import api from '../api';
 import { UserPlus, X, Search, Phone, MapPin } from 'lucide-react';
 
@@ -11,6 +12,40 @@ export default function AdminUsers() {
   const [formData, setFormData] = useState({
     name: '', phone: '', password: '', role: 'CUSTOMER', city: ''
   });
+  const [editing, setEditing] = useState(null);
+  const { user: me } = useContext(AuthContext);
+
+  const emptyForm = { name: '', phone: '', password: '', role: 'CUSTOMER', city: '' };
+  const openAdd = () => { setEditing(null); setFormData(emptyForm); setShowModal(true); };
+  const openEdit = (u) => { setEditing(u); setFormData({ name: u.name, phone: u.phone, password: '', role: u.role, city: u.city || '' }); setShowModal(true); };
+
+  const toggleBlock = async (u) => {
+    if (!window.confirm(u.isActive ? `Block ${u.name}? They will not be able to login.` : `Unblock ${u.name}?`)) return;
+    try {
+      await api.patch(`/users/${u.id}`, { isActive: !u.isActive });
+      fetchUsers();
+    } catch (error) { alert(error.response?.data?.message || 'Failed to update user'); }
+  };
+
+  const removeUser = async (u) => {
+    if (!window.confirm(`Delete ${u.name} (${u.phone}) permanently? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/users/${u.id}`);
+      fetchUsers();
+    } catch (error) { alert(error.response?.data?.message || 'Failed to delete user'); }
+  };
+
+  const actions = (u) => (
+    <div className="flex flex-wrap gap-2">
+      <button onClick={() => openEdit(u)} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-navy">Edit</button>
+      {u.id !== me?.id && (
+        <>
+          <button onClick={() => toggleBlock(u)} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-50 text-yellow-700">{u.isActive ? 'Block' : 'Unblock'}</button>
+          <button onClick={() => removeUser(u)} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600">Delete</button>
+        </>
+      )}
+    </div>
+  );
 
   const fetchUsers = async () => {
     try {
@@ -30,12 +65,18 @@ export default function AdminUsers() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/users', formData);
+      if (editing) {
+        const { name, phone, city, password } = formData;
+        await api.patch(`/users/${editing.id}`, { name, phone, city, password });
+        if (password) alert('New password saved. Please share it with the user.');
+      } else {
+        await api.post('/users', formData);
+      }
       setShowModal(false);
-      setFormData({ name: '', phone: '', password: '', role: 'CUSTOMER', city: '' });
+      setFormData(emptyForm);
       fetchUsers();
     } catch (error) {
-      alert(error.response?.data?.message || "Failed to create user");
+      alert(error.response?.data?.message || "Failed to save user");
     }
   };
 
@@ -51,7 +92,7 @@ export default function AdminUsers() {
     <div className="space-y-4 md:space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h2 className="text-xl md:text-2xl font-bold text-navy">Users Management</h2>
-        <button onClick={() => setShowModal(true)} className="bg-brand text-white px-4 py-2.5 rounded-lg flex items-center gap-2 hover:bg-brandDark transition shadow-md w-full md:w-auto justify-center">
+        <button onClick={openAdd} className="bg-brand text-white px-4 py-2.5 rounded-lg flex items-center gap-2 hover:bg-brandDark transition shadow-md w-full md:w-auto justify-center">
           <UserPlus size={18} /> Add New User
         </button>
       </div>
@@ -77,17 +118,19 @@ export default function AdminUsers() {
               <th className="p-4 font-semibold text-sm">Phone</th>
               <th className="p-4 font-semibold text-sm">Role</th>
               <th className="p-4 font-semibold text-sm">City</th>
+              <th className="p-4 font-semibold text-sm">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {filteredUsers.map((user) => (
               <tr key={user.id} className="hover:bg-gray-50">
-                <td className="p-4 font-medium text-navy">{user.name}</td>
+                <td className="p-4 font-medium text-navy">{user.name}{!user.isActive && <span className="ml-2 text-xs font-bold text-red-600">Blocked</span>}</td>
                 <td className="p-4 text-gray-600">{user.phone}</td>
                 <td className="p-4">
                   <span className="px-3 py-1 bg-brandLight text-brand rounded-full text-xs font-bold">{user.role}</span>
                 </td>
                 <td className="p-4 text-gray-500">{user.city || '-'}</td>
+                <td className="p-4">{actions(user)}</td>
               </tr>
             ))}
           </tbody>
@@ -99,7 +142,7 @@ export default function AdminUsers() {
         {filteredUsers.map((user) => (
           <div key={user.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col gap-2">
             <div className="flex justify-between items-start">
-              <h3 className="font-bold text-navy text-lg">{user.name}</h3>
+              <h3 className="font-bold text-navy text-lg">{user.name}{!user.isActive && <span className="ml-2 text-xs text-red-600">Blocked</span>}</h3>
               <span className="px-2 py-1 bg-brandLight text-brand rounded-md text-[10px] font-bold">{user.role}</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -108,6 +151,7 @@ export default function AdminUsers() {
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <MapPin size={14} className="text-gray-400" /> {user.city || 'City not provided'}
             </div>
+            <div className="pt-2 border-t border-gray-100">{actions(user)}</div>
           </div>
         ))}
         {filteredUsers.length === 0 && (
@@ -120,7 +164,7 @@ export default function AdminUsers() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-navy">Add New User</h3>
+              <h3 className="text-xl font-bold text-navy">{editing ? 'Edit User' : 'Add New User'}</h3>
               <button onClick={() => setShowModal(false)}><X size={24} className="text-gray-400" /></button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -133,12 +177,12 @@ export default function AdminUsers() {
                 <input type="text" name="phone" value={formData.phone} onChange={handleChange} required className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
               </div>
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">Password</label>
-                <input type="password" name="password" value={formData.password} onChange={handleChange} required className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
+                <label className="block text-sm font-bold text-gray-700 mb-1">{editing ? 'New Password (leave blank to keep old)' : 'Password'}</label>
+                <input type="password" name="password" value={formData.password} onChange={handleChange} required={!editing} minLength={6} autoComplete="new-password" className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Role</label>
-                <select name="role" value={formData.role} onChange={handleChange} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none bg-white">
+                <select name="role" value={formData.role} onChange={handleChange} disabled={!!editing} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none bg-white">
                   <option value="CUSTOMER">Customer</option>
                   <option value="DEALER">Dealer</option>
                   <option value="INSTALLER">Installer</option>
@@ -149,7 +193,7 @@ export default function AdminUsers() {
                 <label className="block text-sm font-bold text-gray-700 mb-1">City</label>
                 <input type="text" name="city" value={formData.city} onChange={handleChange} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none" />
               </div>
-              <button type="submit" className="w-full bg-brand text-white py-3 rounded-lg font-bold hover:bg-brandDark transition mt-4">Create User</button>
+              <button type="submit" className="w-full bg-brand text-white py-3 rounded-lg font-bold hover:bg-brandDark transition mt-4">{editing ? 'Save Changes' : 'Create User'}</button>
             </form>
           </div>
         </div>
