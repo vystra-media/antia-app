@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
 import Loader from '../components/Loader';
+import PosterTools from '../components/PosterTools';
 import WishCard from '../components/WishCard';
 import { FESTIVALS } from '../utils/festivals';
 import { X, Send, Trash2 } from 'lucide-react';
@@ -11,6 +12,8 @@ export default function AdminWishes() {
   const [sent, setSent] = useState(null);
   const [draft, setDraft] = useState(null);
 
+  const [people, setPeople] = useState([]);
+
   const fetchSent = async () => {
     try {
       const res = await api.get('/offers');
@@ -18,7 +21,10 @@ export default function AdminWishes() {
     } catch (error) { console.error(error); setSent([]); }
   };
 
-  useEffect(() => { fetchSent(); }, []);
+  useEffect(() => {
+    fetchSent();
+    api.get('/users').then(res => setPeople(res.data.data.filter(u => u.isActive && u.phone && u.role !== 'ADMIN'))).catch(console.error);
+  }, []);
 
   const choose = (f) => setDraft({ templateKey: f.key, title: f.title, message: f.message, audience: 'ALL' });
   const change = (e) => setDraft({ ...draft, [e.target.name]: e.target.value });
@@ -69,7 +75,10 @@ export default function AdminWishes() {
                 <p className="font-bold text-navy">{w.title}</p>
                 <p className="text-xs text-gray-500">{new Date(w.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {AUDIENCES[w.audience] || w.audience}</p>
               </div>
-              <button onClick={() => remove(w)} title="Delete wish" className="p-2 rounded-lg bg-red-50 text-red-600"><Trash2 size={16} /></button>
+              <div className="flex gap-2">
+                <button onClick={() => setDraft({ templateKey: w.bannerUrl, title: w.title, message: w.description, audience: AUDIENCES[w.audience] ? w.audience : 'ALL' })} className="px-3 py-2 rounded-lg bg-brandLight text-brand text-xs font-bold">Poster</button>
+                <button onClick={() => remove(w)} title="Delete wish" className="p-2 rounded-lg bg-red-50 text-red-600"><Trash2 size={16} /></button>
+              </div>
             </div>
           ))}
         </div>
@@ -82,15 +91,19 @@ export default function AdminWishes() {
               <h3 className="text-lg font-bold text-navy">Send Wish</h3>
               <button type="button" onClick={() => setDraft(null)}><X size={24} className="text-gray-400" /></button>
             </div>
-            <WishCard templateKey={draft.templateKey} title={draft.title} message={draft.message} />
-            <form onSubmit={send} className="space-y-3 mt-4">
-              <input name="title" required value={draft.title} onChange={change} className={input} />
-              <textarea name="message" required rows="3" value={draft.message} onChange={change} className={input} />
+            <form onSubmit={send} className="space-y-3">
+              <input name="title" required maxLength={60} value={draft.title} onChange={change} className={input} />
+              <textarea name="message" required rows="3" maxLength={200} value={draft.message} onChange={change} className={input} />
               <select name="audience" value={draft.audience} onChange={change} className={input}>
                 {Object.entries(AUDIENCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-              <button type="submit" className="w-full bg-brand text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2"><Send size={18} /> Send Wish</button>
+              <button type="submit" className="w-full bg-brand text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2"><Send size={18} /> Send in App</button>
             </form>
+            <h4 className="font-bold text-navy mt-5 mb-2">Poster for WhatsApp (1080 × 1350)</h4>
+            <PosterTools
+              templateKey={draft.templateKey} title={draft.title} message={draft.message}
+              recipients={people.filter(u => draft.audience === 'ALL' || u.role === draft.audience)}
+            />
           </div>
         </div>
       )}
