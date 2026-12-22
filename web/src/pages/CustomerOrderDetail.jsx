@@ -31,6 +31,10 @@ export default function CustomerOrderDetail() {
 
   const stages = ['ORDER_PLACED', 'PRODUCTION', 'DISPATCHED', 'INSTALLATION'];
   const currentStageIndex = stages.indexOf(order.status);
+  const stageDate = (stage) => {
+    const entry = order.statusHistory?.filter(h => h.toStatus === stage).pop();
+    return entry ? new Date(entry.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : null;
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 pb-10">
@@ -71,6 +75,10 @@ export default function CustomerOrderDetail() {
             </div>
           </div>
 
+          {order.status === 'CANCELLED' && (
+            <p className="bg-red-50 text-red-600 font-bold p-4 rounded-xl">This order has been cancelled.</p>
+          )}
+
           {/* 4-Stage Tracker (View Only) */}
           <div className="relative flex justify-between items-center mb-12 mt-8">
             <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-gray-200 z-0"></div>
@@ -93,6 +101,7 @@ export default function CustomerOrderDetail() {
                   </div>
                   <span className={`mt-2 text-xs font-bold absolute top-12 w-32 text-center ${isCurrent ? 'text-brandBlue' : isCompleted ? 'text-gray-700' : 'text-gray-400'}`}>
                     {stage.replace('_', ' ')}
+                    {isCompleted && <span className="block font-normal text-gray-500">{stageDate(stage)}</span>}
                   </span>
                 </div>
               );
@@ -118,8 +127,8 @@ export default function CustomerOrderDetail() {
 
           <div className="mt-6 grid grid-cols-2 gap-4">
             <div className="bg-blue-50 p-4 rounded-xl">
-              <p className="text-xs text-gray-500 uppercase font-bold mb-1">Vendor Assigned</p>
-              <p className="font-semibold text-navy">{order.vendor?.name || 'Pending'}</p>
+              <p className="text-xs text-gray-500 uppercase font-bold mb-1">Dealer Assigned</p>
+              <p className="font-semibold text-navy">{order.dealer?.name || 'Pending'}</p>
             </div>
             <div className="bg-green-50 p-4 rounded-xl">
               <p className="text-xs text-gray-500 uppercase font-bold mb-1">Installer Assigned</p>
@@ -135,7 +144,7 @@ export default function CustomerOrderDetail() {
                 {order.installationPhotos.map(photo => (
                   <img 
                     key={photo.id} 
-                    src={photo.url.replace('https://antia-backend-avga.onrender.com', '')} 
+                    src={photo.url} 
                     alt="Installation" 
                     className="w-32 h-32 object-cover rounded-lg border shadow-sm" 
                   />

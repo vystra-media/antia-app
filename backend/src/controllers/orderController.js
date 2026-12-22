@@ -86,7 +86,9 @@ export const getMyOrders = async (req, res) => {
         items: { include: { product: true } }, 
         customer: { select: { name: true, phone: true, address: true, city: true } }, 
         dealer: { select: { name: true, phone: true } }, 
-        installer: { select: { name: true, phone: true } } 
+        installer: { select: { name: true, phone: true } },
+        installationPhotos: true,
+        statusHistory: { select: { toStatus: true, createdAt: true }, orderBy: { createdAt: 'asc' } }
       },
       orderBy: { createdAt: 'desc' }
     });
@@ -125,7 +127,14 @@ export const uploadInstallationPhotos = async (req, res) => {
     for (let url of photoUrls) {
       await prisma.installationPhoto.create({ data: { orderId: id, type: type || 'AFTER', url: url } });
     }
-    await prisma.order.update({ where: { id }, data: { installationCompleted: true, completedAt: new Date(), status: 'INSTALLATION' } });
+    const current = await prisma.order.findUnique({ where: { id }, select: { status: true } });
+    await prisma.order.update({
+      where: { id },
+      data: {
+        installationCompleted: true, completedAt: new Date(), status: 'INSTALLATION',
+        ...(current.status !== 'INSTALLATION' ? { statusHistory: { create: { fromStatus: current.status, toStatus: 'INSTALLATION', changedById: req.user.id, note: 'Installation photos uploaded' } } } : {})
+      }
+    });
     res.status(200).json({ success: true, message: 'Photos uploaded successfully!' });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
