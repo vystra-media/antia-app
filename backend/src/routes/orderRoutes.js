@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import { 
   createOrder, getOrders, updateOrderStatus, getMyOrders, assignInstaller, addPayment, uploadInstallationPhotos, getOrderById, deleteOrder
 } from '../controllers/orderController.js';
@@ -11,17 +11,18 @@ import { protect, authorize } from '../middlewares/auth.js';
 const router = express.Router();
 router.use(protect);
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const dir = 'uploads/installation';
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: function (req, file, cb) {
-    cb(null, `inst-${Date.now()}${path.extname(file.originalname)}`);
-  }
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
-const upload = multer({ storage: storage });
+
+// Photos Cloudinary par save hoti hain (Render ki disk se delete ho jaati thi)
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: { folder: 'antia_installations', allowed_formats: ['jpg', 'png', 'jpeg', 'webp'] }
+});
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 router.route('/').post(authorize('ADMIN'), createOrder).get(authorize('ADMIN'), getOrders);
 

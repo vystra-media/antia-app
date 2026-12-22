@@ -23,6 +23,24 @@ export default function AdminOrderDetail() {
     fetchOrder();
   }, [id]);
 
+  const [dealers, setDealers] = useState([]);
+  const [installers, setInstallers] = useState([]);
+
+  useEffect(() => {
+    api.get('/users?role=DEALER').then(res => setDealers(res.data.data.filter(d => !['PENDING', 'REJECTED'].includes(d.dealerProfile?.kycStatus)))).catch(console.error);
+    api.get('/users?role=INSTALLER').then(res => setInstallers(res.data.data)).catch(console.error);
+  }, []);
+
+  const assign = async (field, value) => {
+    try {
+      await api.patch(`/orders/${id}/assign`, { [field]: value || null });
+      const res = await api.get(`/orders/${id}`);
+      setOrder(res.data.data);
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to assign');
+    }
+  };
+
   const handleDelete = async () => {
     if (window.confirm("Are you sure you want to permanently delete this order?")) {
       try {
@@ -86,16 +104,30 @@ export default function AdminOrderDetail() {
           })}
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-4">
-          <div className="bg-blue-50 p-4 rounded-xl">
-            <p className="text-xs text-gray-500 uppercase font-bold mb-1">Dealer</p>
-            <p className="font-semibold text-navy">{order.dealer?.name || 'N/A'}</p>
-          </div>
-          <div className="bg-green-50 p-4 rounded-xl">
-            <p className="text-xs text-gray-500 uppercase font-bold mb-1">Installer</p>
-            <p className="font-semibold text-navy">{order.installer?.name || 'N/A'}</p>
-          </div>
+        <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[['Dealer', 'dealerId', dealers], ['Installer', 'installerId', installers]].map(([label, field, list]) => (
+            <label key={field} className="block bg-gray-50 border border-gray-100 p-4 rounded-xl">
+              <span className="block text-xs text-gray-500 uppercase font-bold mb-2">Assign {label}</span>
+              <select value={order[field] || ''} onChange={(e) => assign(field, e.target.value)} className="w-full p-3 bg-white border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-brand">
+                <option value="">Not assigned</option>
+                {list.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+              </select>
+            </label>
+          ))}
         </div>
+
+        {order.installationPhotos?.length > 0 && (
+          <div className="mt-6">
+            <h3 className="font-bold text-navy mb-3">Installation Photos</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {order.installationPhotos.map(photo => (
+                <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
+                  <img src={photo.url} alt="Installation" className="w-full aspect-square object-cover rounded-xl border" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-6 bg-gray-50 p-6 rounded-xl border border-gray-100">
           <h3 className="font-bold text-navy mb-4">Order Items</h3>

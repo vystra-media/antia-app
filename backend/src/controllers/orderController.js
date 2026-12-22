@@ -53,7 +53,7 @@ export const updateOrderStatus = async (req, res) => {
     const role = req.user.role;
     let allowed = false;
     if (role === 'ADMIN') allowed = true; 
-    if (role === 'INSTALLER' && order.status === 'DISPATCHED' && status === 'INSTALLATION') allowed = true;
+    if (role === 'INSTALLER' && order.installerId === req.user.id && order.status === 'DISPATCHED' && status === 'INSTALLATION') allowed = true;
     if (!allowed) return res.status(403).json({ message: `Role (${role}) cannot change status` });
     const updatedOrder = await prisma.order.update({
       where: { id },
@@ -98,8 +98,19 @@ export const getMyOrders = async (req, res) => {
 
 export const assignInstaller = async (req, res) => {
   try {
-    const { installerId } = req.body;
-    const order = await prisma.order.update({ where: { id: req.params.id }, data: { installerId } });
+    const { installerId, dealerId } = req.body;
+    const data = {};
+    for (const [field, value, role] of [['installerId', installerId, 'INSTALLER'], ['dealerId', dealerId, 'DEALER']]) {
+      if (value === undefined) continue;
+      if (value && !(await prisma.user.findFirst({ where: { id: value, role } }))) {
+        return res.status(400).json({ message: `Selected ${role.toLowerCase()} not found` });
+      }
+      data[field] = value || null;
+    }
+    const order = await prisma.order.update({ where: { id: req.params.id }, data });
+    for (const userId of Object.values(data).filter(Boolean)) {
+      await createNotification(userId, 'New Job Assigned', `Order ${order.orderNo} has been assigned to you`, 'JOB_ASSIGNED', { orderId: order.id });
+    }
     res.status(200).json({ success: true, data: order });
   } catch (error) { res.status(500).json({ message: error.message }); }
 };
@@ -123,17 +134,12 @@ export const uploadInstallationPhotos = async (req, res) => {
     const { id } = req.params;
     const { type } = req.body;
     if (!req.files || req.files.length === 0) return res.status(400).json({ message: 'No photos uploaded' });
-    const photoUrls = req.files.map(file => `https://antia-backend-avga.onrender.com/uploads/installation/${file.filename}`);
-    for (let url of photoUrls) {
-      await prisma.installationPhoto.create({ data: { orderId: id, type: type || 'AFTER', url: url } });
+    const order = await prisma.order.findUnique({ where: { id } });
+    if (!order || (req.user.role === 'INSTALLER' && order.installerId !== req.user.id)) {
+      return res.status(404).json({ message: 'Order not found' });
     }
-    const current = await prisma.order.findUnique({ where: { id }, select: { status: true } });
-    await prisma.order.update({
-      where: { id },
-      data: {
-        installationCompleted: true, completedAt: new Date(), status: 'INSTALLATION',
-        ...(current.status !== 'INSTALLATION' ? { statusHistory: { create: { fromStatus: current.status, toStatus: 'INSTALLATION', changedById: req.user.id, note: 'Installation photos uploaded' } } } : {})
-      }
+    await prisma.installationPhoto.createMany({
+      data: req.files.map(file => ({ orderId: id, type: type || 'AFTER', url: file.path }))
     });
     res.status(200).json({ success: true, message: 'Photos uploaded successfully!' });
   } catch (error) { res.status(500).json({ message: error.message }); }

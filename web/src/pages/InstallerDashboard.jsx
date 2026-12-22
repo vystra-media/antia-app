@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../api';
-import { CheckCircle, MapPin, Phone, FileText } from 'lucide-react';
+import { CheckCircle, MapPin, Phone, FileText, Camera } from 'lucide-react';
 
 export default function InstallerDashboard() {
   const { user } = useContext(AuthContext);
@@ -20,6 +20,24 @@ export default function InstallerDashboard() {
   };
 
   useEffect(() => { fetchJobs(); }, []);
+
+  const [uploadingId, setUploadingId] = useState(null);
+
+  const uploadPhotos = async (orderId, files) => {
+    if (!files.length) return;
+    if (files.length > 5) return alert('Select up to 5 photos at a time.');
+    const data = new FormData();
+    Array.from(files).forEach(file => data.append('photos', file));
+    setUploadingId(orderId);
+    try {
+      await api.post(`/orders/${orderId}/photos`, data);
+      await fetchJobs();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Photo upload failed');
+    } finally {
+      setUploadingId(null);
+    }
+  };
 
   const completeInstallation = async (orderId) => {
     if (window.confirm("Are you sure the installation is complete?")) {
@@ -91,7 +109,27 @@ export default function InstallerDashboard() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 mt-2 border-t pt-3 md:pt-4">
+              {job.installationPhotos?.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {job.installationPhotos.map(photo => (
+                    <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
+                      <img src={photo.url} alt="Installation" className="w-20 h-20 object-cover rounded-lg border" />
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-col md:flex-row md:justify-end gap-3 mt-2 border-t pt-3 md:pt-4">
+                {['ORDER_PLACED', 'PRODUCTION'].includes(job.status) && (
+                  <p className="text-sm text-gray-500 text-center md:self-center">Waiting for dispatch.</p>
+                )}
+                {['DISPATCHED', 'INSTALLATION'].includes(job.status) && (
+                  <label className="w-full md:w-auto flex items-center justify-center gap-2 border border-brand text-brand px-6 py-3 md:py-2.5 rounded-xl font-bold cursor-pointer hover:bg-brandLight">
+                    <Camera size={18} /> {uploadingId === job.id ? 'Uploading...' : 'Add Photos'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" disabled={uploadingId !== null}
+                      onChange={(e) => { uploadPhotos(job.id, e.target.files); e.target.value = ''; }} />
+                  </label>
+                )}
                 {job.status === 'DISPATCHED' && (
                   <button 
                     onClick={() => completeInstallation(job.id)} 

@@ -140,7 +140,7 @@ export default function AdminUsers() {
                 <label className="block text-sm font-bold text-gray-700 mb-1">Role</label>
                 <select name="role" value={formData.role} onChange={handleChange} className="w-full p-2.5 border rounded-lg focus:ring-2 focus:ring-brand outline-none bg-white">
                   <option value="CUSTOMER">Customer</option>
-                  <option value="VENDOR">Vendor</option>
+                  <option value="DEALER">Dealer</option>
                   <option value="INSTALLER">Installer</option>
                   <option value="ADMIN">Admin</option>
                 </select>
